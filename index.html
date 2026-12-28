@@ -45,7 +45,6 @@
 </head>
 <body class="p-3 md:p-6">
 
-  <!-- Optional: Real human voice recording file (agar aap audio/plan-2027.mp3 rakhenge to auto-use hoga) -->
   <audio id="human-plan-audio" src="audio/plan-2027.mp3" preload="none"></audio>
 
   <!-- Header -->
@@ -58,7 +57,10 @@
         </h1>
         <p class="text-amber-200/80 text-xs md:text-sm">5वीं पावन यात्रा • 5 बसों के साथ • माल की ढाणी, सांगानेर (जयपुर)</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openYatriLogin()" class="px-3.5 py-2 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/50 border border-emerald-400/50 text-emerald-200 text-sm font-bold">
+          🎫 Ticket Login
+        </button>
         <span id="admin-badge" class="hidden px-3 py-1 rounded-full bg-emerald-600/30 border border-emerald-400 text-emerald-300 text-xs font-bold">ADMIN ACTIVE</span>
         <button id="btn-admin-open" onclick="openAdminGate()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-sm font-bold">
           🔐 Admin Panel
@@ -83,7 +85,7 @@
           <select id="voice-select" title="Voice" class="px-2.5 py-2 rounded-lg bg-black/50 border border-amber-400/40 text-amber-100 text-xs max-w-[190px]">
             <option value="">Auto Best Voice</option>
           </select>
-          <button onclick="stopSpeech(); showSection('step-choice')" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-semibold border border-amber-400/30">
+          <button onclick="stopSpeech(); handleEnterBookingFlow()" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-semibold border border-amber-400/30">
             Skip ➔
           </button>
         </div>
@@ -99,20 +101,54 @@
           <li><strong>2 QR कोड और हाजिरी:</strong> हर यात्री को 2 QR कोड मिलेंगे, एक जाते वक्त और एक वापसी में। बच्चों या फोन बंद होने पर नाम से भी हाजिरी लग जाएगी।</li>
         </ul>
       </div>
-      <p id="voice-note" class="text-xs text-amber-200/70 mt-2">
-        Tip: अगर सिस्टम की आवाज़ फिर भी robotic लगे, तो <code>audio/plan-2027.mp3</code> में अपनी रिकॉर्डिंग रखें; बटन अपने आप उसे चला देगा।
+      <p class="text-xs text-amber-200/70 mt-2">
+        Tip: Real इंसान की आवाज़ के लिए <code>audio/plan-2027.mp3</code> रखें; वरना best Hindi/Indian voice चलेगी।
       </p>
 
       <div class="mt-6 text-center">
-        <button onclick="stopSpeech(); showSection('step-choice')" class="gold-btn px-8 py-3 rounded-xl text-lg w-full md:w-auto">
-          बुकिंग शुरू करें ➔
+        <button onclick="stopSpeech(); handleEnterBookingFlow()" class="gold-btn px-8 py-3 rounded-xl text-lg w-full md:w-auto">
+          बुकिंग / टिकट लॉगिन ➔
         </button>
+      </div>
+    </section>
+
+    <!-- STEP 1B: Existing Yatri Login (Only Mobile + OTP) -->
+    <section id="step-login" class="hidden glass-card rounded-2xl p-6 md:p-8 max-w-xl mx-auto space-y-4">
+      <button onclick="showSection('step-plan')" class="text-sm text-amber-300 hover:underline">← प्लान देखें</button>
+      <h2 class="text-2xl font-bold text-amber-300">🎫 यात्री लॉगिन (मोबाइल + OTP)</h2>
+      <p class="text-sm text-amber-100/80">
+        जिनका पहले से रजिस्ट्रेशन हो चुका है, उन्हें दोबारा बुकिंग का विकल्प नहीं मिलेगा। सिर्फ मोबाइल नंबर डालकर OTP से लॉगिन करें।
+      </p>
+
+      <div class="space-y-3">
+        <label class="block text-sm text-amber-200">मोबाइल नंबर (10 अंक)</label>
+        <div class="flex gap-2">
+          <input id="login-mobile" type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="98XXXXXXXX" class="flex-1 px-4 py-2.5 rounded-xl bg-black/60 border border-amber-400/40 text-white" />
+          <button type="button" onclick="sendLoginOTP()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold whitespace-nowrap">OTP भेजें</button>
+        </div>
+
+        <div id="login-otp-box" class="hidden space-y-2 p-3 rounded-xl bg-black/40 border border-emerald-400/30">
+          <label class="block text-xs text-emerald-300">Demo OTP: <span id="login-demo-otp" class="font-bold"></span></label>
+          <div class="flex gap-2">
+            <input id="login-otp-input" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 px-3 py-2 rounded-lg bg-black/60 border border-emerald-400/40 text-white" />
+            <button type="button" onclick="verifyLoginAndOpenTicket()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Login & Ticket</button>
+          </div>
+        </div>
+        <p id="login-status" class="text-xs text-amber-300 hidden"></p>
+      </div>
+
+      <div class="pt-3 border-t border-amber-400/20 flex items-center justify-between text-xs text-amber-200/75">
+        <span>नए यात्री हैं?</span>
+        <button type="button" onclick="showSection('step-choice')" class="text-amber-300 font-bold underline">नई बुकिंग के लिए जाएं</button>
       </div>
     </section>
 
     <!-- STEP 2: Booking Type Choice -->
     <section id="step-choice" class="hidden glass-card rounded-2xl p-6 md:p-8 max-w-4xl mx-auto">
-      <button onclick="showSection('step-plan')" class="text-sm text-amber-300 hover:underline mb-4 inline-block">← प्लान दोबारा देखें</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <button onclick="showSection('step-plan')" class="text-sm text-amber-300 hover:underline">← प्लान दोबारा देखें</button>
+        <button onclick="openYatriLogin()" class="text-sm text-emerald-300 font-bold underline">पहले से बुकिंग है? OTP Login करें</button>
+      </div>
       <h2 class="text-2xl font-bold text-amber-300 text-center mb-6">बुकिंग का प्रकार चुनें</h2>
 
       <div class="grid md:grid-cols-2 gap-5">
@@ -130,7 +166,7 @@
       </div>
     </section>
 
-    <!-- STEP 3: Registration Form (User & Admin) -->
+    <!-- STEP 3: Registration Form -->
     <section id="step-form" class="hidden glass-card rounded-2xl p-5 md:p-8 max-w-4xl mx-auto">
       <button id="btn-form-back" onclick="showSection('step-choice')" class="text-sm text-amber-300 hover:underline mb-4 inline-block">← पीछे जाएं</button>
       <h2 id="form-title" class="text-2xl font-bold text-amber-300 mb-5">यात्री रजिस्ट्रेशन</h2>
@@ -186,7 +222,6 @@
             <textarea id="yatri-address" required rows="2" placeholder="मकान नं., गली/मोहल्ला, माल की ढाणी, सांगानेर, जयपुर" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white"></textarea>
           </div>
 
-          <!-- Optional Photo -->
           <div>
             <label class="block text-sm text-amber-200 mb-1">यात्री का फोटो (वैकल्पिक / Optional)</label>
             <div class="flex flex-wrap items-center gap-4">
@@ -197,7 +232,6 @@
           </div>
         </div>
 
-        <!-- Group Members -->
         <div id="group-section" class="hidden p-4 rounded-xl bg-black/30 border border-orange-400/30 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -219,7 +253,7 @@
     <section id="step-ticket" class="hidden glass-card rounded-2xl p-5 md:p-8 max-w-4xl mx-auto text-center">
       <div class="no-print mb-4">
         <span class="inline-block px-4 py-1 rounded-full bg-emerald-600/30 border border-emerald-400 text-emerald-300 text-sm font-bold">
-          ✅ रजिस्ट्रेशन सफल! डेटा सुरक्षित हो गया है।
+          ✅ रजिस्ट्रेशन / लॉगिन सफल! आपका टिकट तैयार है।
         </span>
       </div>
       <h2 class="text-2xl font-extrabold text-amber-300">खाटू श्याम यात्रा टिकट (2027)</h2>
@@ -228,7 +262,7 @@
       <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
         <button onclick="window.print()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">🖨️ प्रिंट / PDF</button>
         <button id="btn-ticket-back-admin" onclick="showSection('step-admin')" class="hidden px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold">🛡️ Admin Panel में जाएं</button>
-        <button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-bold border border-amber-400/30">नई बुकिंग</button>
+        <button onclick="logoutYatriSession()" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-bold border border-amber-400/30">Logout</button>
       </div>
     </section>
 
@@ -247,7 +281,6 @@
         </div>
       </div>
 
-      <!-- Stats -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="p-4 rounded-xl bg-black/35 border border-amber-400/25">
           <p class="text-xs text-amber-200/70">Total Bookings</p>
@@ -267,7 +300,6 @@
         </div>
       </div>
 
-      <!-- Scanner & Quick Name Attendance -->
       <div class="grid lg:grid-cols-2 gap-5">
         <div class="p-4 rounded-2xl bg-black/35 border border-amber-400/30 space-y-3">
           <div class="flex items-center justify-between">
@@ -288,7 +320,7 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-black/35 border border-amber-400/30 space-y-3">
-          <h3 class="font-bold text-amber-200">🔎 नाम / मोबाइल / Bus से Attendance (बच्चे या बंद फोन के लिए)</h3>
+          <h3 class="font-bold text-amber-200">🔎 नाम / मोबाइल / Bus से Attendance</h3>
           <div class="flex flex-wrap gap-2">
             <input id="search-input" oninput="renderAdminTable()" type="text" placeholder="नाम, मोबाइल या Booking ID खोजें..." class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-black/60 border border-amber-400/30 text-white text-sm" />
             <select id="filter-bus" onchange="renderAdminTable()" class="px-3 py-2 rounded-lg bg-black/60 border border-amber-400/30 text-white text-sm">
@@ -301,11 +333,9 @@
             </select>
             <button onclick="refreshAdminData()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-bold">↻ Refresh</button>
           </div>
-          <p class="text-xs text-amber-200/70">Handover Package: जो भी नया admin/operator आए, उसे <strong>Handover JSON</strong> फाइल दे दें; वह इस कोड के साथ पूरा डेटा खोल और चला सकेगा।</p>
         </div>
       </div>
 
-      <!-- Bookings Table -->
       <div class="overflow-x-auto rounded-xl border border-amber-400/25">
         <table class="w-full text-left text-sm">
           <thead class="bg-black/60 text-amber-300">
@@ -330,7 +360,6 @@
   <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl p-6 max-w-md w-full space-y-4">
       <h3 class="text-xl font-bold text-amber-300">🔐 Admin Access Code</h3>
-      <p class="text-sm text-amber-100/80">Admin Panel खोलने के लिए अपना secret code डालें।</p>
       <input id="admin-code-input" type="password" placeholder="Admin Code" class="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-amber-400/40 text-white" />
       <p id="admin-code-error" class="text-xs text-red-400 hidden">गलत Admin Code!</p>
       <div class="flex justify-end gap-2">
@@ -344,7 +373,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, serverTimestamp, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBAMcBmWWwNFoKsjd79dV6UuqxwNqqdFz8",
@@ -369,8 +398,26 @@
     );
     window.DEFAULT_AVATAR = DEFAULT_AVATAR;
 
+    window.findBookingByMobile = async (mobile) => {
+      try {
+        const q = query(collection(db, "yatra_bookings_2027"), where("mobile", "==", mobile));
+        const snap = await getDocs(q);
+        if (!snap.empty) {
+          const d = snap.docs[0];
+          return { docId: d.id, ...d.data() };
+        }
+      } catch (e) {
+        console.warn("Firestore mobile lookup fallback:", e);
+      }
+      return null;
+    };
+
     window.saveYatriToFirebase = async (data) => {
       try {
+        if (!data.bookedByAdmin) {
+          const existing = await window.findBookingByMobile(data.mobile);
+          if (existing) return { ok: false, duplicate: true, existing };
+        }
         const docRef = await addDoc(collection(db, "yatra_bookings_2027"), {
           ...data,
           createdAt: serverTimestamp()
@@ -387,7 +434,7 @@
         const q = query(collection(db, "yatra_bookings_2027"), orderBy("createdAt", "desc"));
         const snap = await getDocs(q);
         return snap.docs.map(d => ({ docId: d.id, ...d.data() }));
-      } catch (err) {
+      } catch {
         const snap = await getDocs(collection(db, "yatra_bookings_2027"));
         return snap.docs.map(d => ({ docId: d.id, ...d.data() }));
       }
@@ -402,32 +449,100 @@
   <!-- App Logic -->
   <script>
     const ADMIN_CODE = "82468246557913";
+    const BOOKED_MOBILE_KEY = "ksy_booked_mobile";
+    const LOCAL_KEY = "ksy_2027_bookings_cache";
+
     let isAdmin = sessionStorage.getItem("ksy_admin") === "1";
     let isAdminBookingMode = false;
     let bookingType = "single";
     let generatedOTP = null;
+    let loginOTP = null;
     let isOtpVerified = false;
     let leadPhotoBase64 = "";
     let allBookingsCache = [];
     let scanStream = null;
     let scanLoopId = null;
 
-    const LOCAL_KEY = "ksy_2027_bookings_cache";
-
-    function saveLocalCache(list) {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
-    }
-    function loadLocalCache() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; }
-    }
+    function saveLocalCache(list) { localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); }
+    function loadLocalCache() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; } }
 
     function showSection(id) {
-      ["step-plan", "step-choice", "step-form", "step-ticket", "step-admin"].forEach(s => {
+      ["step-plan", "step-login", "step-choice", "step-form", "step-ticket", "step-admin"].forEach(s => {
         document.getElementById(s).classList.add("hidden");
       });
       document.getElementById(id).classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (id !== "step-admin") stopCameraScan();
+    }
+
+    async function findExistingBooking(mobile) {
+      const clean = (mobile || "").trim();
+      if (!clean) return null;
+      const remote = await window.findBookingByMobile(clean);
+      if (remote) return remote;
+      const cached = loadLocalCache();
+      return cached.find(b => b.mobile === clean) || null;
+    }
+
+    // If user already booked on this device, skip booking options and go to OTP Login
+    async function handleEnterBookingFlow() {
+      const savedMobile = localStorage.getItem(BOOKED_MOBILE_KEY);
+      if (savedMobile && !isAdmin) {
+        document.getElementById("login-mobile").value = savedMobile;
+        showSection("step-login");
+        const st = document.getElementById("login-status");
+        st.classList.remove("hidden");
+        st.className = "text-xs text-emerald-300 font-semibold";
+        st.textContent = "आपकी बुकिंग पहले से दर्ज है। OTP भेजें और अपना टिकट खोलें।";
+        return;
+      }
+      showSection("step-choice");
+    }
+
+    function openYatriLogin() {
+      const savedMobile = localStorage.getItem(BOOKED_MOBILE_KEY) || "";
+      if (savedMobile) document.getElementById("login-mobile").value = savedMobile;
+      showSection("step-login");
+    }
+
+    function sendLoginOTP() {
+      const mobile = document.getElementById("login-mobile").value.trim();
+      if (!/^[0-9]{10}$/.test(mobile)) { alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें।"); return; }
+      loginOTP = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById("login-demo-otp").textContent = loginOTP;
+      document.getElementById("login-otp-box").classList.remove("hidden");
+      const st = document.getElementById("login-status");
+      st.classList.remove("hidden");
+      st.className = "text-xs text-amber-300";
+      st.textContent = "OTP भेजा गया! Verify करके अपना टिकट खोलें।";
+    }
+
+    async function verifyLoginAndOpenTicket() {
+      const mobile = document.getElementById("login-mobile").value.trim();
+      const entered = document.getElementById("login-otp-input").value.trim();
+      const st = document.getElementById("login-status");
+      st.classList.remove("hidden");
+
+      if (entered !== loginOTP) {
+        st.className = "text-xs text-red-400 font-bold";
+        st.textContent = "❌ गलत OTP!";
+        return;
+      }
+
+      const existing = await findExistingBooking(mobile);
+      if (!existing) {
+        st.className = "text-xs text-amber-300";
+        st.textContent = "इस नंबर पर कोई बुकिंग नहीं मिली। नई बुकिंग के लिए नीचे क्लिक करें।";
+        return;
+      }
+
+      localStorage.setItem(BOOKED_MOBILE_KEY, mobile);
+      renderTickets(existing);
+      showSection("step-ticket");
+    }
+
+    function logoutYatriSession() {
+      showSection("step-login");
     }
 
     // Admin Auth
@@ -465,7 +580,7 @@
       showSection("step-plan");
     }
 
-    // Natural Voice Narration (Human audio fallback + best Hindi/Indian voice)
+    // Natural Voice Narration
     function populateVoices() {
       if (!("speechSynthesis" in window)) return;
       const sel = document.getElementById("voice-select");
@@ -503,13 +618,8 @@
     function toggleSpeech() {
       const btn = document.getElementById("btn-listen");
       const audioEl = document.getElementById("human-plan-audio");
+      if (!audioEl.paused || speechSynthesis.speaking) { stopSpeech(); return; }
 
-      if (!audioEl.paused || speechSynthesis.speaking) {
-        stopSpeech();
-        return;
-      }
-
-      // Try real human recording first if available
       audioEl.play().then(() => {
         btn.innerHTML = "⏹ रोकें";
         audioEl.onended = () => { btn.innerHTML = "🔊 प्लान सुनें"; };
@@ -531,7 +641,6 @@
           if (voice) u.voice = voice;
           u.lang = voice ? voice.lang : "hi-IN";
           u.rate = 0.92;
-          u.pitch = 1.0;
           u.onend = () => setTimeout(speakNext, 180);
           speechSynthesis.speak(u);
         }
@@ -542,8 +651,7 @@
 
     function stopSpeech() {
       const audioEl = document.getElementById("human-plan-audio");
-      audioEl.pause();
-      audioEl.currentTime = 0;
+      audioEl.pause(); audioEl.currentTime = 0;
       if ("speechSynthesis" in window) speechSynthesis.cancel();
       document.getElementById("btn-listen").innerHTML = "🔊 प्लान सुनें";
     }
@@ -554,9 +662,7 @@
       isAdminBookingMode = Boolean(fromAdmin && isAdmin);
 
       document.getElementById("group-section").classList.toggle("hidden", type !== "group");
-      if (type === "group" && document.getElementById("group-members-list").children.length === 0) {
-        addGroupMember();
-      }
+      if (type === "group" && document.getElementById("group-members-list").children.length === 0) addGroupMember();
 
       document.getElementById("admin-bus-select-wrap").classList.toggle("hidden", !isAdminBookingMode);
       document.getElementById("btn-form-back").onclick = () => showSection(isAdminBookingMode ? "step-admin" : "step-choice");
@@ -566,7 +672,7 @@
         document.getElementById("btn-send-otp").classList.add("hidden");
         document.getElementById("otp-status").classList.remove("hidden");
         document.getElementById("otp-status").className = "text-xs text-emerald-400 font-bold";
-        document.getElementById("otp-status").textContent = "✅ Admin Mode: OTP verification optional/bypassed.";
+        document.getElementById("otp-status").textContent = "✅ Admin Mode: OTP optional/bypassed.";
         document.getElementById("form-title").textContent = type === "group" ? "🛡️ Admin Group Booking" : "🛡️ Admin Single Booking";
       } else {
         isOtpVerified = false;
@@ -574,13 +680,27 @@
         document.getElementById("otp-status").classList.add("hidden");
         document.getElementById("form-title").textContent = type === "group" ? "👨‍👩‍👧‍👦 ग्रुप / फैमिली बुकिंग" : "🧍 सिंगल पर्सन बुकिंग";
       }
-
       showSection("step-form");
     }
 
-    function sendDemoOTP() {
+    async function sendDemoOTP() {
       const mobile = document.getElementById("yatri-mobile").value.trim();
       if (!/^[0-9]{10}$/.test(mobile)) { alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें।"); return; }
+
+      if (!isAdminBookingMode) {
+        const existing = await findExistingBooking(mobile);
+        if (existing) {
+          localStorage.setItem(BOOKED_MOBILE_KEY, mobile);
+          document.getElementById("login-mobile").value = mobile;
+          showSection("step-login");
+          const st = document.getElementById("login-status");
+          st.classList.remove("hidden");
+          st.className = "text-xs text-emerald-300 font-bold";
+          st.textContent = "इस नंबर पर पहले से बुकिंग है। OTP से लॉगिन करें।";
+          return;
+        }
+      }
+
       generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
       document.getElementById("demo-otp-show").textContent = generatedOTP;
       document.getElementById("otp-box").classList.remove("hidden");
@@ -669,12 +789,12 @@
       btn.disabled = true;
       btn.textContent = "सेव हो रहा है...";
 
+      const mobile = document.getElementById("yatri-mobile").value.trim();
       const bookingId = "KSY27-" + Date.now().toString().slice(-6);
       const selectedBus = document.getElementById("admin-bus-select").value;
       const busNumber = (isAdminBookingMode && selectedBus !== "AUTO")
         ? selectedBus
         : "Bus No. " + (Math.floor(Math.random() * 5) + 1);
-
       const photoToUse = leadPhotoBase64 || window.DEFAULT_AVATAR;
 
       const members = [{
@@ -711,20 +831,28 @@
         bookingType,
         bookedByAdmin: isAdminBookingMode,
         busNumber,
-        mobile: document.getElementById("yatri-mobile").value.trim(),
+        mobile,
         address: document.getElementById("yatri-address").value.trim(),
         totalMembers: members.length,
         members
       };
 
       const res = await window.saveYatriToFirebase(bookingData);
+      if (res.duplicate) {
+        localStorage.setItem(BOOKED_MOBILE_KEY, mobile);
+        renderTickets(res.existing);
+        showSection("step-ticket");
+        btn.disabled = false;
+        btn.textContent = "रजिस्टर करें और 2 QR कोड प्राप्त करें 🙏";
+        return;
+      }
+
       const cached = loadLocalCache();
       cached.unshift({ docId: res.id || bookingId, ...bookingData });
       saveLocalCache(cached);
+      if (!isAdminBookingMode) localStorage.setItem(BOOKED_MOBILE_KEY, mobile);
 
-      if (!res.ok) {
-        alert("Firebase save error (local cache me save kiya gaya): " + res.error);
-      }
+      if (!res.ok) alert("Firebase save error (local cache me save kiya gaya): " + res.error);
 
       renderTickets(bookingData);
       showSection("step-ticket");
@@ -781,11 +909,7 @@
 
     function flattenMembers() {
       const rows = [];
-      allBookingsCache.forEach(b => {
-        (b.members || []).forEach((m, idx) => {
-          rows.push({ booking: b, member: m, memberIndex: idx });
-        });
-      });
+      allBookingsCache.forEach(b => (b.members || []).forEach((m, idx) => rows.push({ booking: b, member: m, memberIndex: idx })));
       return rows;
     }
 
@@ -795,10 +919,7 @@
       const rows = flattenMembers();
 
       let depCount = 0, retCount = 0;
-      rows.forEach(r => {
-        if (r.member.departurePresent) depCount++;
-        if (r.member.returnPresent) retCount++;
-      });
+      rows.forEach(r => { if (r.member.departurePresent) depCount++; if (r.member.returnPresent) retCount++; });
 
       document.getElementById("stat-bookings").textContent = allBookingsCache.length;
       document.getElementById("stat-passengers").textContent = rows.length;
@@ -857,16 +978,12 @@
       const rows = flattenMembers();
       const match = rows.find(r => r.member.qrDeparture === code || r.member.qrReturn === code);
       const card = document.getElementById("scanned-passenger-card");
-      if (!match) {
-        card.innerHTML = `<span class="text-red-400 font-bold">❌ QR Code नहीं मिला:</span> ${code}`;
-        return;
-      }
+      if (!match) { card.innerHTML = `<span class="text-red-400 font-bold">❌ QR Code नहीं मिला:</span> ${code}`; return; }
       const isRet = match.member.qrReturn === code;
       const field = isRet ? "returnPresent" : "departurePresent";
       match.member[field] = true;
       saveLocalCache(allBookingsCache);
       window.updateBookingMembersFirebase(match.booking.docId, match.booking.members).catch(() => {});
-
       card.innerHTML = `
         <div class="flex items-center gap-3">
           <img src="${match.member.photo || window.DEFAULT_AVATAR}" class="w-16 h-16 rounded-xl object-cover border-2 border-emerald-400" />
@@ -882,43 +999,28 @@
 
     async function startCameraScan() {
       const video = document.getElementById("qr-video");
-      if (!("BarcodeDetector" in window)) {
-        alert("इस browser me native BarcodeDetector nahi hai; neeche QR code paste/type karke scan karein.");
-        return;
-      }
+      if (!("BarcodeDetector" in window)) { alert("Native BarcodeDetector supported nahi hai; QR code paste/type karein."); return; }
       try {
         scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        video.srcObject = scanStream;
-        video.classList.remove("hidden");
-        await video.play();
+        video.srcObject = scanStream; video.classList.remove("hidden"); await video.play();
         const detector = new BarcodeDetector({ formats: ["qr_code"] });
         const tick = async () => {
           if (!scanStream) return;
           try {
             const codes = await detector.detect(video);
-            if (codes.length && codes[0].rawValue) {
-              processQRCode(codes[0].rawValue.trim());
-              stopCameraScan();
-              return;
-            }
+            if (codes.length && codes[0].rawValue) { processQRCode(codes[0].rawValue.trim()); stopCameraScan(); return; }
           } catch {}
           scanLoopId = requestAnimationFrame(tick);
         };
         tick();
-      } catch (err) {
-        alert("Camera open nahi ho paya: " + err.message);
-      }
+      } catch (err) { alert("Camera open nahi ho paya: " + err.message); }
     }
 
     function stopCameraScan() {
       if (scanLoopId) cancelAnimationFrame(scanLoopId);
       scanLoopId = null;
-      if (scanStream) {
-        scanStream.getTracks().forEach(t => t.stop());
-        scanStream = null;
-      }
-      const video = document.getElementById("qr-video");
-      video.classList.add("hidden");
+      if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+      document.getElementById("qr-video").classList.add("hidden");
     }
 
     function viewBookingTicket(bookingId) {
@@ -933,30 +1035,16 @@
       const header = ["BookingID", "Bus", "Type", "Name", "Age", "Relation", "Mobile", "Address", "DeparturePresent", "ReturnPresent"];
       const lines = [header.join(",")];
       rows.forEach(({ booking: b, member: m }) => {
-        lines.push([
-          b.bookingId, b.busNumber, b.bookingType, m.name, m.age, m.relation, b.mobile,
-          `"${(b.address || "").replace(/"/g, '""')}"`, m.departurePresent, m.returnPresent
-        ].join(","));
+        lines.push([b.bookingId, b.busNumber, b.bookingType, m.name, m.age, m.relation, b.mobile, `"${(b.address || "").replace(/"/g, '""')}"`, m.departurePresent, m.returnPresent].join(","));
       });
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "khatu-shyam-yatra-2027.csv";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "khatu-shyam-yatra-2027.csv"; a.click();
     }
 
     function downloadHandoverPackage() {
-      const pkg = {
-        project: "Khatu Shyam Yatra 2027",
-        exportedAt: new Date().toISOString(),
-        adminCodeHint: "Use same HTML file + admin code 82468246557913",
-        bookings: allBookingsCache
-      };
+      const pkg = { project: "Khatu Shyam Yatra 2027", exportedAt: new Date().toISOString(), adminCodeHint: "82468246557913", bookings: allBookingsCache };
       const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "yatra-2027-handover.json";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "yatra-2027-handover.json"; a.click();
     }
 
     syncAdminUI();
