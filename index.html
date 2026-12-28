@@ -15,7 +15,7 @@
       min-height: 100vh;
     }
     .glass-card {
-      background: rgba(45, 18, 6, 0.85);
+      background: rgba(45, 18, 6, 0.88);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(251, 191, 36, 0.35);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
@@ -45,41 +45,63 @@
 </head>
 <body class="p-3 md:p-6">
 
+  <!-- Optional: Real human voice recording file (agar aap audio/plan-2027.mp3 rakhenge to auto-use hoga) -->
+  <audio id="human-plan-audio" src="audio/plan-2027.mp3" preload="none"></audio>
+
   <!-- Header -->
-  <header class="max-w-4xl mx-auto text-center mb-6 no-print">
-    <p class="text-amber-400 text-sm font-semibold tracking-wider">|| जय श्री श्याम || हारे का सहारा, बाबा श्याम हमारा ||</p>
-    <h1 class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400 mt-1">
-      श्री खाटू श्याम नि:शुल्क यात्रा 2027
-    </h1>
-    <p class="text-amber-200/80 text-sm mt-1">5वीं पावन यात्रा • 5 बसों के साथ • माल की ढाणी, सांगानेर (जयपुर)</p>
+  <header class="max-w-6xl mx-auto mb-6 no-print">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="text-left">
+        <p class="text-amber-400 text-xs md:text-sm font-semibold tracking-wider">|| जय श्री श्याम || हारे का सहारा, बाबा श्याम हमारा ||</p>
+        <h1 class="text-2xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400">
+          श्री खाटू श्याम नि:शुल्क यात्रा 2027
+        </h1>
+        <p class="text-amber-200/80 text-xs md:text-sm">5वीं पावन यात्रा • 5 बसों के साथ • माल की ढाणी, सांगानेर (जयपुर)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="admin-badge" class="hidden px-3 py-1 rounded-full bg-emerald-600/30 border border-emerald-400 text-emerald-300 text-xs font-bold">ADMIN ACTIVE</span>
+        <button id="btn-admin-open" onclick="openAdminGate()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-sm font-bold">
+          🔐 Admin Panel
+        </button>
+        <button id="btn-admin-exit" onclick="logoutAdmin()" class="hidden px-3 py-2 rounded-xl bg-red-600/30 hover:bg-red-600/50 border border-red-400/50 text-red-200 text-sm font-bold">
+          Exit Admin
+        </button>
+      </div>
+    </div>
   </header>
 
-  <main class="max-w-4xl mx-auto">
+  <main class="max-w-6xl mx-auto">
 
-    <!-- STEP 1: Yatra Plan Intro (Read + Listen + Skip) -->
-    <section id="step-plan" class="glass-card rounded-2xl p-5 md:p-8">
+    <!-- STEP 1: Yatra Plan Intro -->
+    <section id="step-plan" class="glass-card rounded-2xl p-5 md:p-8 max-w-4xl mx-auto">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <h2 class="text-2xl font-bold text-amber-300">🚩 यात्रा का पूरा प्लान (फागुन 2027)</h2>
-        <div class="flex gap-2">
-          <button id="btn-listen" onclick="toggleSpeech()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center gap-2">
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-listen" onclick="toggleSpeech()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
             🔊 प्लान सुनें
           </button>
-          <button onclick="showSection('step-choice')" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-semibold border border-amber-400/30">
-            Skip (आगे बढ़ें) ➔
+          <select id="voice-select" title="Voice" class="px-2.5 py-2 rounded-lg bg-black/50 border border-amber-400/40 text-amber-100 text-xs max-w-[190px]">
+            <option value="">Auto Best Voice</option>
+          </select>
+          <button onclick="stopSpeech(); showSection('step-choice')" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-semibold border border-amber-400/30">
+            Skip ➔
           </button>
         </div>
       </div>
 
       <div id="plan-text" class="space-y-3 text-amber-50/95 leading-relaxed text-base md:text-lg bg-black/25 p-5 rounded-xl border border-amber-500/20">
-        <p>🙏 <strong>जय श्री श्याम!</strong> हर साल की तरह इस बार <strong>फागुन 2027</strong> में हम अपनी <strong>5वीं नि:शुल्क (फ्री) खाटू श्याम यात्रा</strong> लेकर जा रहे हैं। इस बार <strong>5 बसों</strong> का काफिला जाएगा।</p>
+        <p>जय श्री श्याम... हर साल की तरह इस बार फागुन 2027 में, हमारी 5वीं नि:शुल्क खाटू श्याम यात्रा जा रही है। इस बार पूरे 5 बसों का काफिला रहेगा।</p>
         <ul class="list-disc list-inside space-y-2 ml-2">
-          <li><strong>शुरुआत:</strong> सभी बसें <strong>माल की ढाणी, सांगानेर (जयपुर)</strong> से रवाना होंगी।</li>
-          <li><strong>रींगस पड़ाव:</strong> बसें रींगस पर रुकेंगी। जिन भक्तों को रींगस से पैदल (निशान लेकर) खाटू जाना है, वे वहां उतर सकते हैं।</li>
-          <li><strong>खाटू पार्किंग:</strong> बाकी यात्रियों के साथ बसें खाटू श्याम जी की पार्किंग में खड़ी होंगी। सभी यात्री पैदल दर्शन करके वापस उसी बस तक लौटेंगे।</li>
-          <li><strong>नि:शुल्क भोजन व वापसी:</strong> रास्ते में भोजन के लिए बसें रुकेंगी। खाना-पीना और यात्रा पूरी तरह <strong>नि:शुल्क (फ्री)</strong> है। अंत में बसें सभी को वापस <strong>माल की ढाणी</strong> ही उतारेंगी।</li>
-          <li><strong>डिजिटल टिकट (2 QR कोड):</strong> रजिस्ट्रेशन के बाद आपको <strong>2 QR कोड</strong> मिलेंगे — <em>पहला कोड</em> जाते समय बस में बैठने की हाजिरी के लिए, और <em>दूसरा कोड</em> दर्शन के बाद वापसी में बस में बैठने की हाजिरी के लिए। (बच्चों या फोन बंद होने पर नाम से भी हाजिरी लग जाएगी।)</li>
+          <li><strong>शुरुआत:</strong> सभी बसें माल की ढाणी, सांगानेर जयपुर से चलेंगी।</li>
+          <li><strong>रींगस पड़ाव:</strong> बसें रींगस रुकेंगी; जिनको पैदल जाना है, वे वहां उतर सकते हैं।</li>
+          <li><strong>खाटू पार्किंग:</strong> बाकी बसें खाटू श्याम जी की पार्किंग में लगेंगी; दर्शन के बाद सब वहीं से वापस बस में बैठेंगे।</li>
+          <li><strong>नि:शुल्क खाना-पीना और वापसी:</strong> बीच में खाने के लिए रुकेंगे, सब कुछ बिल्कुल फ्री है, और अंत में सबको माल की ढाणी ही उतार दिया जाएगा।</li>
+          <li><strong>2 QR कोड और हाजिरी:</strong> हर यात्री को 2 QR कोड मिलेंगे, एक जाते वक्त और एक वापसी में। बच्चों या फोन बंद होने पर नाम से भी हाजिरी लग जाएगी।</li>
         </ul>
       </div>
+      <p id="voice-note" class="text-xs text-amber-200/70 mt-2">
+        Tip: अगर सिस्टम की आवाज़ फिर भी robotic लगे, तो <code>audio/plan-2027.mp3</code> में अपनी रिकॉर्डिंग रखें; बटन अपने आप उसे चला देगा।
+      </p>
 
       <div class="mt-6 text-center">
         <button onclick="stopSpeech(); showSection('step-choice')" class="gold-btn px-8 py-3 rounded-xl text-lg w-full md:w-auto">
@@ -89,59 +111,70 @@
     </section>
 
     <!-- STEP 2: Booking Type Choice -->
-    <section id="step-choice" class="hidden glass-card rounded-2xl p-6 md:p-8">
+    <section id="step-choice" class="hidden glass-card rounded-2xl p-6 md:p-8 max-w-4xl mx-auto">
       <button onclick="showSection('step-plan')" class="text-sm text-amber-300 hover:underline mb-4 inline-block">← प्लान दोबारा देखें</button>
       <h2 class="text-2xl font-bold text-amber-300 text-center mb-6">बुकिंग का प्रकार चुनें</h2>
 
       <div class="grid md:grid-cols-2 gap-5">
-        <button onclick="openBookingForm('single')" class="text-left p-6 rounded-2xl bg-black/30 hover:bg-amber-900/40 border-2 border-amber-400/40 hover:border-amber-300 transition">
+        <button onclick="openBookingForm('single', false)" class="text-left p-6 rounded-2xl bg-black/30 hover:bg-amber-900/40 border-2 border-amber-400/40 hover:border-amber-300 transition">
           <div class="text-4xl mb-2">🧍</div>
           <h3 class="text-xl font-bold text-amber-200">सिंगल पर्सन बुकिंग</h3>
-          <p class="text-sm text-amber-100/75 mt-2">सिर्फ 1 यात्री की बुकिंग। नाम, मोबाइल OTP, पता और फोटो के साथ 2 QR कोड तुरंत मिलेंगे।</p>
+          <p class="text-sm text-amber-100/75 mt-2">1 यात्री की बुकिंग। फोटो वैकल्पिक (optional) है। OTP के बाद 2 QR कोड मिलेंगे।</p>
         </button>
 
-        <button onclick="openBookingForm('group')" class="text-left p-6 rounded-2xl bg-black/30 hover:bg-amber-900/40 border-2 border-orange-400/40 hover:border-orange-300 transition">
+        <button onclick="openBookingForm('group', false)" class="text-left p-6 rounded-2xl bg-black/30 hover:bg-amber-900/40 border-2 border-orange-400/40 hover:border-orange-300 transition">
           <div class="text-4xl mb-2">👨‍👩‍👧‍👦</div>
           <h3 class="text-xl font-bold text-amber-200">ग्रुप / फैमिली बुकिंग</h3>
-          <p class="text-sm text-amber-100/75 mt-2">परिवार (बच्चे, पत्नी) या दोस्तों के साथ बुकिंग। <strong>पूरे ग्रुप को एक ही बस (जैसे Bus No. 1)</strong> मिलेगी ताकि सब साथ जा सकें।</p>
+          <p class="text-sm text-amber-100/75 mt-2">परिवार या दोस्तों के साथ बुकिंग। पूरे ग्रुप को एक ही बस मिलेगी।</p>
         </button>
       </div>
     </section>
 
-    <!-- STEP 3: Registration Form -->
-    <section id="step-form" class="hidden glass-card rounded-2xl p-5 md:p-8">
-      <button onclick="showSection('step-choice')" class="text-sm text-amber-300 hover:underline mb-4 inline-block">← पीछे जाएं</button>
+    <!-- STEP 3: Registration Form (User & Admin) -->
+    <section id="step-form" class="hidden glass-card rounded-2xl p-5 md:p-8 max-w-4xl mx-auto">
+      <button id="btn-form-back" onclick="showSection('step-choice')" class="text-sm text-amber-300 hover:underline mb-4 inline-block">← पीछे जाएं</button>
       <h2 id="form-title" class="text-2xl font-bold text-amber-300 mb-5">यात्री रजिस्ट्रेशन</h2>
 
       <form id="booking-form" class="space-y-5">
-        <!-- Main Yatri Details -->
         <div class="p-4 rounded-xl bg-black/30 border border-amber-400/20 space-y-4">
-          <h3 class="font-bold text-amber-200" id="lead-title">मुख्य यात्री की जानकारी</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-amber-200" id="lead-title">मुख्य यात्री की जानकारी</h3>
+            <div id="admin-bus-select-wrap" class="hidden flex items-center gap-2">
+              <label class="text-xs text-emerald-300 font-bold">Bus Assign:</label>
+              <select id="admin-bus-select" class="px-2.5 py-1.5 rounded bg-black/60 border border-emerald-400/50 text-white text-sm">
+                <option value="AUTO">Auto (1-5)</option>
+                <option value="Bus No. 1">Bus No. 1</option>
+                <option value="Bus No. 2">Bus No. 2</option>
+                <option value="Bus No. 3">Bus No. 3</option>
+                <option value="Bus No. 4">Bus No. 4</option>
+                <option value="Bus No. 5">Bus No. 5</option>
+              </select>
+            </div>
+          </div>
 
           <div class="grid md:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm text-amber-200 mb-1">यात्री का पूरा नाम *</label>
-              <input type="text" id="yatri-name" required placeholder="जैसे: रमेश कुमार" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300" />
+              <input type="text" id="yatri-name" required placeholder="जैसे: रमेश कुमार" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white" />
             </div>
             <div>
               <label class="block text-sm text-amber-200 mb-1">उम्र (Age) *</label>
-              <input type="number" id="yatri-age" required min="1" max="110" placeholder="जैसे: 28" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300" />
+              <input type="number" id="yatri-age" required min="1" max="110" placeholder="जैसे: 28" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white" />
             </div>
           </div>
 
-          <!-- Mobile + OTP -->
           <div class="grid md:grid-cols-2 gap-4 items-end">
             <div>
-              <label class="block text-sm text-amber-200 mb-1">मोबाइल नंबर (OTP वेरिफिकेशन के लिए) *</label>
+              <label class="block text-sm text-amber-200 mb-1">मोबाइल नंबर *</label>
               <div class="flex gap-2">
-                <input type="tel" id="yatri-mobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का नंबर" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300" />
-                <button type="button" onclick="sendDemoOTP()" class="px-4 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold whitespace-nowrap">OTP भेजें</button>
+                <input type="tel" id="yatri-mobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का नंबर" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white" />
+                <button type="button" id="btn-send-otp" onclick="sendDemoOTP()" class="px-4 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold whitespace-nowrap">OTP भेजें</button>
               </div>
             </div>
             <div id="otp-box" class="hidden">
-              <label class="block text-sm text-emerald-300 mb-1">OTP डालें (डेमो OTP: <span id="demo-otp-show" class="font-bold"></span>)</label>
+              <label class="block text-sm text-emerald-300 mb-1">OTP डालें (Demo: <span id="demo-otp-show" class="font-bold"></span>)</label>
               <div class="flex gap-2">
-                <input type="text" id="otp-input" maxlength="6" placeholder="OTP दर्ज करें" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-emerald-400/50 text-white focus:outline-none" />
+                <input type="text" id="otp-input" maxlength="6" placeholder="OTP" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-emerald-400/50 text-white" />
                 <button type="button" onclick="verifyOTP()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold whitespace-nowrap">Verify</button>
               </div>
             </div>
@@ -150,25 +183,26 @@
 
           <div>
             <label class="block text-sm text-amber-200 mb-1">घर का पूरा पता *</label>
-            <textarea id="yatri-address" required rows="2" placeholder="मकान नं., गली/मोहल्ला, माल की ढाणी, सांगानेर, जयपुर" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300"></textarea>
+            <textarea id="yatri-address" required rows="2" placeholder="मकान नं., गली/मोहल्ला, माल की ढाणी, सांगानेर, जयपुर" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white"></textarea>
           </div>
 
-          <!-- Photo Upload -->
+          <!-- Optional Photo -->
           <div>
-            <label class="block text-sm text-amber-200 mb-1">यात्री का फोटो (पहचान के लिए) *</label>
-            <div class="flex items-center gap-4">
-              <input type="file" id="yatri-photo" accept="image/*" required onchange="previewPhoto(event, 'lead-preview')" class="text-sm text-amber-100 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-semibold hover:file:bg-amber-500" />
+            <label class="block text-sm text-amber-200 mb-1">यात्री का फोटो (वैकल्पिक / Optional)</label>
+            <div class="flex flex-wrap items-center gap-4">
+              <input type="file" id="yatri-photo" accept="image/*" onchange="previewPhoto(event, 'lead-preview')" class="text-sm text-amber-100 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-semibold" />
               <img id="lead-preview" class="hidden w-16 h-16 rounded-lg object-cover border-2 border-amber-400" alt="Preview" />
+              <button type="button" onclick="clearLeadPhoto()" class="text-xs text-amber-300 underline">फोटो हटाएं</button>
             </div>
           </div>
         </div>
 
-        <!-- Group Members Section (Only for Group Booking) -->
+        <!-- Group Members -->
         <div id="group-section" class="hidden p-4 rounded-xl bg-black/30 border border-orange-400/30 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-orange-300">साथ जाने वाले अन्य सदस्य (बच्चे / पत्नी / परिवार)</h3>
-              <p class="text-xs text-amber-200/70">पूरे ग्रुप को एक ही बस अलॉट की जाएगी। जिनके पास फोन नहीं है उनकी हाजिरी नाम से भी लग सकेगी।</p>
+              <h3 class="font-bold text-orange-300">साथ जाने वाले सदस्य (बच्चे / पत्नी / परिवार)</h3>
+              <p class="text-xs text-amber-200/70">पूरे ग्रुप को एक ही बस मिलेगी।</p>
             </div>
             <button type="button" onclick="addGroupMember()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold">+ सदस्य जोड़ें</button>
           </div>
@@ -181,36 +215,136 @@
       </form>
     </section>
 
-    <!-- STEP 4: Ticket & 2 QR Codes Result -->
-    <section id="step-ticket" class="hidden glass-card rounded-2xl p-5 md:p-8 text-center">
+    <!-- STEP 4: Ticket & 2 QR Codes -->
+    <section id="step-ticket" class="hidden glass-card rounded-2xl p-5 md:p-8 max-w-4xl mx-auto text-center">
       <div class="no-print mb-4">
         <span class="inline-block px-4 py-1 rounded-full bg-emerald-600/30 border border-emerald-400 text-emerald-300 text-sm font-bold">
-          ✅ रजिस्ट्रेशन सफल! आपका डेटा सुरक्षित हो गया है।
+          ✅ रजिस्ट्रेशन सफल! डेटा सुरक्षित हो गया है।
         </span>
       </div>
-
       <h2 class="text-2xl font-extrabold text-amber-300">खाटू श्याम यात्रा टिकट (2027)</h2>
       <p id="ticket-bus-badge" class="inline-block mt-2 px-4 py-1 rounded-lg bg-orange-600 text-white font-bold text-lg"></p>
-
       <div id="tickets-container" class="mt-6 space-y-6 text-left"></div>
-
       <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
-        <button onclick="window.print()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
-          🖨️ टिकट प्रिंट / Save PDF करें
-        </button>
-        <button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-bold border border-amber-400/30">
-          नई बुकिंग करें
-        </button>
+        <button onclick="window.print()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">🖨️ प्रिंट / PDF</button>
+        <button id="btn-ticket-back-admin" onclick="showSection('step-admin')" class="hidden px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold">🛡️ Admin Panel में जाएं</button>
+        <button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-bold border border-amber-400/30">नई बुकिंग</button>
+      </div>
+    </section>
+
+    <!-- STEP 5: ADMIN PANEL -->
+    <section id="step-admin" class="hidden glass-card rounded-2xl p-5 md:p-7 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-400/20 pb-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-amber-300">🛡️ Yatra Admin Control Panel</h2>
+          <p class="text-xs text-amber-200/75">Bookings, QR Scanner, Name Attendance, Admin Booking & Handover Data</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openBookingForm('single', true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">+ Admin Single Booking</button>
+          <button onclick="openBookingForm('group', true)" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold">+ Admin Group Booking</button>
+          <button onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold">⬇ CSV</button>
+          <button onclick="downloadHandoverPackage()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold">📦 Handover JSON</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-black/35 border border-amber-400/25">
+          <p class="text-xs text-amber-200/70">Total Bookings</p>
+          <p id="stat-bookings" class="text-2xl font-extrabold text-amber-300">0</p>
+        </div>
+        <div class="p-4 rounded-xl bg-black/35 border border-amber-400/25">
+          <p class="text-xs text-amber-200/70">Total Passengers</p>
+          <p id="stat-passengers" class="text-2xl font-extrabold text-orange-300">0</p>
+        </div>
+        <div class="p-4 rounded-xl bg-black/35 border border-emerald-400/25">
+          <p class="text-xs text-emerald-200/70">Departure Present</p>
+          <p id="stat-dep" class="text-2xl font-extrabold text-emerald-300">0</p>
+        </div>
+        <div class="p-4 rounded-xl bg-black/35 border border-sky-400/25">
+          <p class="text-xs text-sky-200/70">Return Present</p>
+          <p id="stat-ret" class="text-2xl font-extrabold text-sky-300">0</p>
+        </div>
+      </div>
+
+      <!-- Scanner & Quick Name Attendance -->
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="p-4 rounded-2xl bg-black/35 border border-amber-400/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-amber-200">📷 QR Scanner (Incharge Attendance)</h3>
+            <div class="flex gap-2">
+              <button onclick="startCameraScan()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Camera On</button>
+              <button onclick="stopCameraScan()" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold">Stop</button>
+            </div>
+          </div>
+          <video id="qr-video" class="w-full max-h-56 rounded-xl bg-black border border-amber-400/20 hidden" playsinline></video>
+          <div class="flex gap-2">
+            <input id="manual-qr-input" type="text" placeholder="QR Code paste/type करें (e.g. KSY27-123456-M1-DEP)" class="flex-1 px-3 py-2 rounded-lg bg-black/60 border border-amber-400/30 text-white text-sm" />
+            <button onclick="processQRCode(document.getElementById('manual-qr-input').value.trim())" class="px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-bold">Scan</button>
+          </div>
+          <div id="scanned-passenger-card" class="p-3 rounded-xl bg-black/50 border border-emerald-400/30 text-sm text-amber-100/80">
+            कोई QR scan नहीं हुआ है। Scan होते ही यात्री की फोटो और पूरी डिटेल यहां दिखेगी।
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-black/35 border border-amber-400/30 space-y-3">
+          <h3 class="font-bold text-amber-200">🔎 नाम / मोबाइल / Bus से Attendance (बच्चे या बंद फोन के लिए)</h3>
+          <div class="flex flex-wrap gap-2">
+            <input id="search-input" oninput="renderAdminTable()" type="text" placeholder="नाम, मोबाइल या Booking ID खोजें..." class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-black/60 border border-amber-400/30 text-white text-sm" />
+            <select id="filter-bus" onchange="renderAdminTable()" class="px-3 py-2 rounded-lg bg-black/60 border border-amber-400/30 text-white text-sm">
+              <option value="ALL">All Buses (1-5)</option>
+              <option value="Bus No. 1">Bus No. 1</option>
+              <option value="Bus No. 2">Bus No. 2</option>
+              <option value="Bus No. 3">Bus No. 3</option>
+              <option value="Bus No. 4">Bus No. 4</option>
+              <option value="Bus No. 5">Bus No. 5</option>
+            </select>
+            <button onclick="refreshAdminData()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-bold">↻ Refresh</button>
+          </div>
+          <p class="text-xs text-amber-200/70">Handover Package: जो भी नया admin/operator आए, उसे <strong>Handover JSON</strong> फाइल दे दें; वह इस कोड के साथ पूरा डेटा खोल और चला सकेगा।</p>
+        </div>
+      </div>
+
+      <!-- Bookings Table -->
+      <div class="overflow-x-auto rounded-xl border border-amber-400/25">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-black/60 text-amber-300">
+            <tr>
+              <th class="p-3">Photo</th>
+              <th class="p-3">Name & Type</th>
+              <th class="p-3">Bus</th>
+              <th class="p-3">Mobile & Address</th>
+              <th class="p-3">Departure QR</th>
+              <th class="p-3">Return QR</th>
+              <th class="p-3">Ticket</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body" class="divide-y divide-amber-400/15 bg-black/25"></tbody>
+        </table>
       </div>
     </section>
 
   </main>
 
-  <!-- Firebase Module Script -->
+  <!-- Admin Code Modal -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-6 max-w-md w-full space-y-4">
+      <h3 class="text-xl font-bold text-amber-300">🔐 Admin Access Code</h3>
+      <p class="text-sm text-amber-100/80">Admin Panel खोलने के लिए अपना secret code डालें।</p>
+      <input id="admin-code-input" type="password" placeholder="Admin Code" class="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-amber-400/40 text-white" />
+      <p id="admin-code-error" class="text-xs text-red-400 hidden">गलत Admin Code!</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeAdminGate()" class="px-4 py-2 rounded-xl bg-white/10 text-amber-200 text-sm font-bold">Cancel</button>
+        <button onclick="verifyAdminCode()" class="gold-btn px-5 py-2 rounded-xl text-sm">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Module -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBAMcBmWWwNFoKsjd79dV6UuqxwNqqdFz8",
@@ -226,7 +360,15 @@
     const analytics = getAnalytics(app);
     const db = getFirestore(app);
 
-    // Expose save function globally
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <rect width="120" height="120" rx="18" fill="#3b1506"/>
+        <circle cx="60" cy="45" r="22" fill="#f59e0b"/>
+        <path d="M22 108c4-22 20-34 38-34s34 12 38 34" fill="#ea580c"/>
+      </svg>`
+    );
+    window.DEFAULT_AVATAR = DEFAULT_AVATAR;
+
     window.saveYatriToFirebase = async (data) => {
       try {
         const docRef = await addDoc(collection(db, "yatra_bookings_2027"), {
@@ -239,112 +381,243 @@
         return { ok: false, error: err.message };
       }
     };
+
+    window.fetchAllBookings = async () => {
+      try {
+        const q = query(collection(db, "yatra_bookings_2027"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        return snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      } catch (err) {
+        const snap = await getDocs(collection(db, "yatra_bookings_2027"));
+        return snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+      }
+    };
+
+    window.updateBookingMembersFirebase = async (docId, members) => {
+      if (!docId) return;
+      await updateDoc(doc(db, "yatra_bookings_2027", docId), { members });
+    };
   </script>
 
   <!-- App Logic -->
   <script>
-    let bookingType = 'single';
+    const ADMIN_CODE = "82468246557913";
+    let isAdmin = sessionStorage.getItem("ksy_admin") === "1";
+    let isAdminBookingMode = false;
+    let bookingType = "single";
     let generatedOTP = null;
     let isOtpVerified = false;
-    let leadPhotoBase64 = '';
-    let memberCount = 0;
+    let leadPhotoBase64 = "";
+    let allBookingsCache = [];
+    let scanStream = null;
+    let scanLoopId = null;
 
-    function showSection(id) {
-      ['step-plan', 'step-choice', 'step-form', 'step-ticket'].forEach(s => {
-        document.getElementById(s).classList.add('hidden');
-      });
-      document.getElementById(id).classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const LOCAL_KEY = "ksy_2027_bookings_cache";
+
+    function saveLocalCache(list) {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+    }
+    function loadLocalCache() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; }
     }
 
-    // Voice Narration (Read Aloud Plan)
+    function showSection(id) {
+      ["step-plan", "step-choice", "step-form", "step-ticket", "step-admin"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (id !== "step-admin") stopCameraScan();
+    }
+
+    // Admin Auth
+    function syncAdminUI() {
+      document.getElementById("admin-badge").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-admin-exit").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btn-ticket-back-admin").classList.toggle("hidden", !isAdmin);
+    }
+    function openAdminGate() {
+      if (isAdmin) { showSection("step-admin"); refreshAdminData(); return; }
+      document.getElementById("admin-code-input").value = "";
+      document.getElementById("admin-code-error").classList.add("hidden");
+      document.getElementById("admin-modal").classList.remove("hidden");
+    }
+    function closeAdminGate() { document.getElementById("admin-modal").classList.add("hidden"); }
+    function verifyAdminCode() {
+      const code = document.getElementById("admin-code-input").value.trim();
+      if (code === ADMIN_CODE) {
+        isAdmin = true;
+        sessionStorage.setItem("ksy_admin", "1");
+        syncAdminUI();
+        closeAdminGate();
+        showSection("step-admin");
+        refreshAdminData();
+      } else {
+        document.getElementById("admin-code-error").classList.remove("hidden");
+      }
+    }
+    function logoutAdmin() {
+      isAdmin = false;
+      isAdminBookingMode = false;
+      sessionStorage.removeItem("ksy_admin");
+      stopCameraScan();
+      syncAdminUI();
+      showSection("step-plan");
+    }
+
+    // Natural Voice Narration (Human audio fallback + best Hindi/Indian voice)
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const sel = document.getElementById("voice-select");
+      const voices = speechSynthesis.getVoices();
+      const current = sel.value;
+      sel.innerHTML = `<option value="">Auto Best Voice</option>`;
+      voices.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+      if (current) sel.value = current;
+    }
+    if ("speechSynthesis" in window) {
+      speechSynthesis.onvoiceschanged = populateVoices;
+      populateVoices();
+    }
+
+    function pickBestHindiVoice() {
+      const voices = speechSynthesis.getVoices();
+      const selName = document.getElementById("voice-select").value;
+      if (selName) return voices.find(v => v.name === selName) || null;
+      const scored = voices.map(v => {
+        let s = 0;
+        if (/hi-IN|hi_IN/i.test(v.lang)) s += 50;
+        if (/en-IN/i.test(v.lang)) s += 20;
+        if (/natural|neural|google|microsoft|lekha|swara|madhur/i.test(v.name)) s += 25;
+        if (/compact|espeak/i.test(v.name)) s -= 20;
+        return { v, s };
+      }).sort((a, b) => b.s - a.s);
+      return scored[0] && scored[0].s > 0 ? scored[0].v : null;
+    }
+
     function toggleSpeech() {
-      const btn = document.getElementById('btn-listen');
-      if (window.speechSynthesis.speaking) {
+      const btn = document.getElementById("btn-listen");
+      const audioEl = document.getElementById("human-plan-audio");
+
+      if (!audioEl.paused || speechSynthesis.speaking) {
         stopSpeech();
         return;
       }
-      const text = document.getElementById('plan-text').innerText;
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'hi-IN';
-      utter.rate = 0.95;
-      utter.onend = () => { btn.innerHTML = '🔊 प्लान सुनें'; };
-      window.speechSynthesis.speak(utter);
-      btn.innerHTML = '⏹ रोकें';
+
+      // Try real human recording first if available
+      audioEl.play().then(() => {
+        btn.innerHTML = "⏹ रोकें";
+        audioEl.onended = () => { btn.innerHTML = "🔊 प्लान सुनें"; };
+      }).catch(() => {
+        const lines = [
+          "जय श्री श्याम...",
+          "हर साल की तरह इस बार फागुन 2027 में, हमारी 5वीं नि:शुल्क खाटू श्याम यात्रा जा रही है। इस बार पूरे 5 बसों का काफिला रहेगा।",
+          "सभी बसें माल की ढाणी, सांगानेर जयपुर से चलेंगी।",
+          "रींगस रुकेंगी, जहां से पैदल जाने वाले उतर सकते हैं।",
+          "बाकी बसें खाटू श्याम जी की पार्किंग में लगेंगी, और दर्शन के बाद सब वहीं से वापस बस में बैठेंगे।",
+          "बीच में खाने के लिए रुकेंगे, खाना-पीना बिल्कुल फ्री है, और अंत में सबको माल की ढाणी ही उतार दिया जाएगा।",
+          "हर यात्री को 2 QR कोड मिलेंगे, और बच्चों या फोन बंद होने पर नाम से भी हाजिरी लग जाएगी।"
+        ];
+        const voice = pickBestHindiVoice();
+        let i = 0;
+        function speakNext() {
+          if (i >= lines.length) { btn.innerHTML = "🔊 प्लान सुनें"; return; }
+          const u = new SpeechSynthesisUtterance(lines[i++]);
+          if (voice) u.voice = voice;
+          u.lang = voice ? voice.lang : "hi-IN";
+          u.rate = 0.92;
+          u.pitch = 1.0;
+          u.onend = () => setTimeout(speakNext, 180);
+          speechSynthesis.speak(u);
+        }
+        btn.innerHTML = "⏹ रोकें";
+        speakNext();
+      });
     }
 
     function stopSpeech() {
-      window.speechSynthesis.cancel();
-      document.getElementById('btn-listen').innerHTML = '🔊 प्लान सुनें';
+      const audioEl = document.getElementById("human-plan-audio");
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      document.getElementById("btn-listen").innerHTML = "🔊 प्लान सुनें";
     }
 
-    function openBookingForm(type) {
+    // Booking Form
+    function openBookingForm(type, fromAdmin) {
       bookingType = type;
-      const groupSec = document.getElementById('group-section');
-      const formTitle = document.getElementById('form-title');
-      const leadTitle = document.getElementById('lead-title');
+      isAdminBookingMode = Boolean(fromAdmin && isAdmin);
 
-      if (type === 'group') {
-        formTitle.innerText = '👨‍👩‍👧‍👦 ग्रुप / फैमिली बुकिंग';
-        leadTitle.innerText = 'ग्रुप लीडर (मुख्य यात्री) की जानकारी';
-        groupSec.classList.remove('hidden');
-        if (document.getElementById('group-members-list').children.length === 0) {
-          addGroupMember();
-        }
-      } else {
-        formTitle.innerText = '🧍 सिंगल पर्सन बुकिंग';
-        leadTitle.innerText = 'यात्री की जानकारी';
-        groupSec.classList.add('hidden');
+      document.getElementById("group-section").classList.toggle("hidden", type !== "group");
+      if (type === "group" && document.getElementById("group-members-list").children.length === 0) {
+        addGroupMember();
       }
-      showSection('step-form');
+
+      document.getElementById("admin-bus-select-wrap").classList.toggle("hidden", !isAdminBookingMode);
+      document.getElementById("btn-form-back").onclick = () => showSection(isAdminBookingMode ? "step-admin" : "step-choice");
+
+      if (isAdminBookingMode) {
+        isOtpVerified = true;
+        document.getElementById("btn-send-otp").classList.add("hidden");
+        document.getElementById("otp-status").classList.remove("hidden");
+        document.getElementById("otp-status").className = "text-xs text-emerald-400 font-bold";
+        document.getElementById("otp-status").textContent = "✅ Admin Mode: OTP verification optional/bypassed.";
+        document.getElementById("form-title").textContent = type === "group" ? "🛡️ Admin Group Booking" : "🛡️ Admin Single Booking";
+      } else {
+        isOtpVerified = false;
+        document.getElementById("btn-send-otp").classList.remove("hidden");
+        document.getElementById("otp-status").classList.add("hidden");
+        document.getElementById("form-title").textContent = type === "group" ? "👨‍👩‍👧‍👦 ग्रुप / फैमिली बुकिंग" : "🧍 सिंगल पर्सन बुकिंग";
+      }
+
+      showSection("step-form");
     }
 
-    // Demo OTP System (Replace with Firebase Phone Auth later for live SMS)
     function sendDemoOTP() {
-      const mobile = document.getElementById('yatri-mobile').value.trim();
-      if (!/^[0-9]{10}$/.test(mobile)) {
-        alert('कृपया सही 10 अंकों का मोबाइल नंबर डालें।');
-        return;
-      }
+      const mobile = document.getElementById("yatri-mobile").value.trim();
+      if (!/^[0-9]{10}$/.test(mobile)) { alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें।"); return; }
       generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('demo-otp-show').innerText = generatedOTP;
-      document.getElementById('otp-box').classList.remove('hidden');
+      document.getElementById("demo-otp-show").textContent = generatedOTP;
+      document.getElementById("otp-box").classList.remove("hidden");
       isOtpVerified = false;
-      const st = document.getElementById('otp-status');
-      st.classList.remove('hidden');
-      st.innerText = 'OTP भेजा गया! कृपया वेरिफाई करें।';
-      st.className = 'text-xs text-amber-300';
+      const st = document.getElementById("otp-status");
+      st.classList.remove("hidden");
+      st.className = "text-xs text-amber-300";
+      st.textContent = "OTP भेजा गया! कृपया Verify करें।";
     }
 
     function verifyOTP() {
-      const entered = document.getElementById('otp-input').value.trim();
-      const st = document.getElementById('otp-status');
+      const entered = document.getElementById("otp-input").value.trim();
+      const st = document.getElementById("otp-status");
       if (entered === generatedOTP) {
         isOtpVerified = true;
-        st.innerText = '✅ मोबाइल नंबर वेरिफाई हो गया!';
-        st.className = 'text-xs text-emerald-400 font-bold';
+        st.className = "text-xs text-emerald-400 font-bold";
+        st.textContent = "✅ मोबाइल नंबर वेरिफाई हो गया!";
       } else {
         isOtpVerified = false;
-        st.innerText = '❌ गलत OTP, कृपया दोबारा जांचें।';
-        st.className = 'text-xs text-red-400 font-bold';
+        st.className = "text-xs text-red-400 font-bold";
+        st.textContent = "❌ गलत OTP!";
       }
     }
 
-    // Compress Photo to Base64 so it easily fits in Firestore
     function compressImage(file, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxSize = 260;
+          const canvas = document.createElement("canvas");
+          const maxSize = 240;
           let w = img.width, h = img.height;
           if (w > h && w > maxSize) { h = (h * maxSize) / w; w = maxSize; }
           else if (h > maxSize) { w = (w * maxSize) / h; h = maxSize; }
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          callback(canvas.toDataURL('image/jpeg', 0.65));
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.6));
         };
         img.src = e.target.result;
       };
@@ -358,14 +631,19 @@
         leadPhotoBase64 = base64;
         const img = document.getElementById(imgId);
         img.src = base64;
-        img.classList.remove('hidden');
+        img.classList.remove("hidden");
       });
     }
 
+    function clearLeadPhoto() {
+      leadPhotoBase64 = "";
+      document.getElementById("yatri-photo").value = "";
+      document.getElementById("lead-preview").classList.add("hidden");
+    }
+
     function addGroupMember() {
-      memberCount++;
-      const div = document.createElement('div');
-      div.className = 'p-3 rounded-lg bg-black/40 border border-orange-400/20 grid md:grid-cols-4 gap-3 items-center';
+      const div = document.createElement("div");
+      div.className = "p-3 rounded-lg bg-black/40 border border-orange-400/20 grid md:grid-cols-4 gap-3 items-center";
       div.innerHTML = `
         <input type="text" class="gm-name px-3 py-2 rounded bg-black/60 border border-amber-400/30 text-white text-sm" placeholder="सदस्य का नाम *" required />
         <input type="number" class="gm-age px-3 py-2 rounded bg-black/60 border border-amber-400/30 text-white text-sm" placeholder="उम्र *" required min="1" max="110" />
@@ -377,48 +655,51 @@
         </select>
         <button type="button" onclick="this.parentElement.remove()" class="px-3 py-2 rounded bg-red-600/80 hover:bg-red-500 text-white text-xs font-bold">हटाएं</button>
       `;
-      document.getElementById('group-members-list').appendChild(div);
+      document.getElementById("group-members-list").appendChild(div);
     }
 
-    // Submit Form
-    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    document.getElementById("booking-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!isOtpVerified) {
-        alert('कृपया पहले अपना मोबाइल नंबर OTP से Verify करें।');
+      if (!isAdminBookingMode && !isOtpVerified) {
+        alert("कृपया पहले अपना मोबाइल नंबर OTP से Verify करें।");
         return;
       }
 
-      const btn = document.getElementById('submit-btn');
+      const btn = document.getElementById("submit-btn");
       btn.disabled = true;
-      btn.innerText = 'सेव हो रहा है... कृपया प्रतीक्षा करें';
+      btn.textContent = "सेव हो रहा है...";
 
-      const bookingId = 'KSY27-' + Date.now().toString().slice(-6);
-      const busNumber = 'Bus No. ' + (Math.floor(Math.random() * 5) + 1); // 5 buses auto-assign (same bus for whole group)
+      const bookingId = "KSY27-" + Date.now().toString().slice(-6);
+      const selectedBus = document.getElementById("admin-bus-select").value;
+      const busNumber = (isAdminBookingMode && selectedBus !== "AUTO")
+        ? selectedBus
+        : "Bus No. " + (Math.floor(Math.random() * 5) + 1);
 
-      const leadMember = {
-        memberId: bookingId + '-M1',
-        name: document.getElementById('yatri-name').value.trim(),
-        age: document.getElementById('yatri-age').value.trim(),
-        relation: 'मुख्य यात्री',
-        photo: leadPhotoBase64,
-        qrDeparture: bookingId + '-M1-DEP', // 1st QR: Jate samay
-        qrReturn: bookingId + '-M1-RET',    // 2nd QR: Wapsi samay
+      const photoToUse = leadPhotoBase64 || window.DEFAULT_AVATAR;
+
+      const members = [{
+        memberId: bookingId + "-M1",
+        name: document.getElementById("yatri-name").value.trim(),
+        age: document.getElementById("yatri-age").value.trim(),
+        relation: "मुख्य यात्री",
+        photo: photoToUse,
+        qrDeparture: bookingId + "-M1-DEP",
+        qrReturn: bookingId + "-M1-RET",
         departurePresent: false,
         returnPresent: false
-      };
+      }];
 
-      const members = [leadMember];
-      if (bookingType === 'group') {
-        document.querySelectorAll('#group-members-list > div').forEach((row, idx) => {
+      if (bookingType === "group") {
+        document.querySelectorAll("#group-members-list > div").forEach((row, idx) => {
           const mid = `${bookingId}-M${idx + 2}`;
           members.push({
             memberId: mid,
-            name: row.querySelector('.gm-name').value.trim(),
-            age: row.querySelector('.gm-age').value.trim(),
-            relation: row.querySelector('.gm-rel').value,
-            photo: leadPhotoBase64, // Family reference photo
-            qrDeparture: mid + '-DEP',
-            qrReturn: mid + '-RET',
+            name: row.querySelector(".gm-name").value.trim(),
+            age: row.querySelector(".gm-age").value.trim(),
+            relation: row.querySelector(".gm-rel").value,
+            photo: photoToUse,
+            qrDeparture: mid + "-DEP",
+            qrReturn: mid + "-RET",
             departurePresent: false,
             returnPresent: false
           });
@@ -428,41 +709,45 @@
       const bookingData = {
         bookingId,
         bookingType,
+        bookedByAdmin: isAdminBookingMode,
         busNumber,
-        mobile: document.getElementById('yatri-mobile').value.trim(),
-        address: document.getElementById('yatri-address').value.trim(),
+        mobile: document.getElementById("yatri-mobile").value.trim(),
+        address: document.getElementById("yatri-address").value.trim(),
         totalMembers: members.length,
         members
       };
 
       const res = await window.saveYatriToFirebase(bookingData);
+      const cached = loadLocalCache();
+      cached.unshift({ docId: res.id || bookingId, ...bookingData });
+      saveLocalCache(cached);
+
       if (!res.ok) {
-        alert('Firebase में डेटा सेव नहीं हो पाया (शायद Firestore rules बंद हैं)। टिकट फिर भी दिखाया जा रहा है। Error: ' + res.error);
+        alert("Firebase save error (local cache me save kiya gaya): " + res.error);
       }
 
       renderTickets(bookingData);
-      showSection('step-ticket');
+      showSection("step-ticket");
       btn.disabled = false;
-      btn.innerText = 'रजिस्टर करें और 2 QR कोड प्राप्त करें 🙏';
+      btn.textContent = "रजिस्टर करें और 2 QR कोड प्राप्त करें 🙏";
     });
 
     function renderTickets(data) {
-      document.getElementById('ticket-bus-badge').innerText = `अलॉट की गई बस: ${data.busNumber} | बुकिंग ID: ${data.bookingId}`;
-      const container = document.getElementById('tickets-container');
-      container.innerHTML = '';
+      document.getElementById("ticket-bus-badge").textContent = `बस: ${data.busNumber} | ID: ${data.bookingId}`;
+      const container = document.getElementById("tickets-container");
+      container.innerHTML = "";
 
       data.members.forEach((m, i) => {
-        const card = document.createElement('div');
-        card.className = 'p-5 rounded-2xl bg-black/40 border border-amber-400/40';
+        const card = document.createElement("div");
+        card.className = "p-5 rounded-2xl bg-black/40 border border-amber-400/40";
         card.innerHTML = `
           <div class="flex flex-wrap items-center gap-4 border-b border-amber-400/20 pb-4 mb-4">
-            <img src="${m.photo}" class="w-16 h-16 rounded-xl object-cover border-2 border-amber-300" alt="${m.name}" />
+            <img src="${m.photo || window.DEFAULT_AVATAR}" class="w-16 h-16 rounded-xl object-cover border-2 border-amber-300" alt="${m.name}" />
             <div>
               <h3 class="text-xl font-bold text-amber-200">${m.name} <span class="text-sm font-normal text-amber-100/70">(${m.age} वर्ष, ${m.relation})</span></h3>
               <p class="text-sm text-amber-100/80">📞 ${data.mobile} | 🏠 ${data.address}</p>
             </div>
           </div>
-
           <div class="grid grid-cols-2 gap-4 text-center">
             <div class="bg-white/5 p-3 rounded-xl border border-emerald-400/30">
               <p class="text-xs font-bold text-emerald-300 mb-2">QR 1: जाते समय (माल की ढाणी)</p>
@@ -477,19 +762,204 @@
           </div>
         `;
         container.appendChild(card);
-
-        new QRCode(document.getElementById(`qr-dep-${i}`), {
-          text: m.qrDeparture,
-          width: 115,
-          height: 115
-        });
-        new QRCode(document.getElementById(`qr-ret-${i}`), {
-          text: m.qrReturn,
-          width: 115,
-          height: 115
-        });
+        new QRCode(document.getElementById(`qr-dep-${i}`), { text: m.qrDeparture, width: 115, height: 115 });
+        new QRCode(document.getElementById(`qr-ret-${i}`), { text: m.qrReturn, width: 115, height: 115 });
       });
     }
+
+    // Admin Data & Attendance
+    async function refreshAdminData() {
+      try {
+        const remote = await window.fetchAllBookings();
+        allBookingsCache = remote.length ? remote : loadLocalCache();
+        saveLocalCache(allBookingsCache);
+      } catch {
+        allBookingsCache = loadLocalCache();
+      }
+      renderAdminTable();
+    }
+
+    function flattenMembers() {
+      const rows = [];
+      allBookingsCache.forEach(b => {
+        (b.members || []).forEach((m, idx) => {
+          rows.push({ booking: b, member: m, memberIndex: idx });
+        });
+      });
+      return rows;
+    }
+
+    function renderAdminTable() {
+      const qText = (document.getElementById("search-input").value || "").toLowerCase().trim();
+      const busFilter = document.getElementById("filter-bus").value;
+      const rows = flattenMembers();
+
+      let depCount = 0, retCount = 0;
+      rows.forEach(r => {
+        if (r.member.departurePresent) depCount++;
+        if (r.member.returnPresent) retCount++;
+      });
+
+      document.getElementById("stat-bookings").textContent = allBookingsCache.length;
+      document.getElementById("stat-passengers").textContent = rows.length;
+      document.getElementById("stat-dep").textContent = depCount;
+      document.getElementById("stat-ret").textContent = retCount;
+
+      const filtered = rows.filter(r => {
+        const busOk = busFilter === "ALL" || r.booking.busNumber === busFilter;
+        const hay = `${r.member.name} ${r.booking.mobile} ${r.booking.bookingId} ${r.booking.address}`.toLowerCase();
+        return busOk && (!qText || hay.includes(qText));
+      });
+
+      const tbody = document.getElementById("admin-table-body");
+      tbody.innerHTML = "";
+
+      filtered.forEach(r => {
+        const { booking: b, member: m, memberIndex: idx } = r;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-3"><img src="${m.photo || window.DEFAULT_AVATAR}" class="w-11 h-11 rounded-lg object-cover border border-amber-400/40" /></td>
+          <td class="p-3">
+            <div class="font-bold text-amber-200">${m.name} <span class="text-xs text-amber-100/60">(${m.age}y)</span></div>
+            <div class="text-xs text-amber-100/70">${b.bookingType} • ${b.bookingId}</div>
+          </td>
+          <td class="p-3 font-semibold text-orange-300">${b.busNumber}</td>
+          <td class="p-3 text-xs"><div>📞 ${b.mobile}</div><div class="text-amber-100/70">${b.address}</div></td>
+          <td class="p-3">
+            <button onclick="toggleAttendance('${b.bookingId}', ${idx}, 'departurePresent')" class="px-3 py-1 rounded-lg text-xs font-bold ${m.departurePresent ? 'bg-emerald-600 text-white' : 'bg-white/10 text-amber-200 border border-amber-400/30'}">
+              ${m.departurePresent ? '✅ Present' : 'Mark Dep'}
+            </button>
+          </td>
+          <td class="p-3">
+            <button onclick="toggleAttendance('${b.bookingId}', ${idx}, 'returnPresent')" class="px-3 py-1 rounded-lg text-xs font-bold ${m.returnPresent ? 'bg-sky-600 text-white' : 'bg-white/10 text-amber-200 border border-amber-400/30'}">
+              ${m.returnPresent ? '✅ Returned' : 'Mark Ret'}
+            </button>
+          </td>
+          <td class="p-3">
+            <button onclick="viewBookingTicket('${b.bookingId}')" class="px-3 py-1 rounded-lg bg-amber-600 text-white text-xs font-bold">View</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function toggleAttendance(bookingId, memberIndex, field) {
+      const b = allBookingsCache.find(x => x.bookingId === bookingId);
+      if (!b || !b.members[memberIndex]) return;
+      b.members[memberIndex][field] = !b.members[memberIndex][field];
+      saveLocalCache(allBookingsCache);
+      renderAdminTable();
+      try { await window.updateBookingMembersFirebase(b.docId, b.members); } catch (e) { console.error(e); }
+    }
+
+    function processQRCode(code) {
+      if (!code) return;
+      const rows = flattenMembers();
+      const match = rows.find(r => r.member.qrDeparture === code || r.member.qrReturn === code);
+      const card = document.getElementById("scanned-passenger-card");
+      if (!match) {
+        card.innerHTML = `<span class="text-red-400 font-bold">❌ QR Code नहीं मिला:</span> ${code}`;
+        return;
+      }
+      const isRet = match.member.qrReturn === code;
+      const field = isRet ? "returnPresent" : "departurePresent";
+      match.member[field] = true;
+      saveLocalCache(allBookingsCache);
+      window.updateBookingMembersFirebase(match.booking.docId, match.booking.members).catch(() => {});
+
+      card.innerHTML = `
+        <div class="flex items-center gap-3">
+          <img src="${match.member.photo || window.DEFAULT_AVATAR}" class="w-16 h-16 rounded-xl object-cover border-2 border-emerald-400" />
+          <div>
+            <div class="text-emerald-300 font-extrabold">✅ ${isRet ? "RETURN" : "DEPARTURE"} ATTENDANCE MARKED</div>
+            <div class="text-base font-bold text-white">${match.member.name} (${match.member.age}y) • ${match.booking.busNumber}</div>
+            <div class="text-xs text-amber-100/80">📞 ${match.booking.mobile} | 🏠 ${match.booking.address}</div>
+          </div>
+        </div>
+      `;
+      renderAdminTable();
+    }
+
+    async function startCameraScan() {
+      const video = document.getElementById("qr-video");
+      if (!("BarcodeDetector" in window)) {
+        alert("इस browser me native BarcodeDetector nahi hai; neeche QR code paste/type karke scan karein.");
+        return;
+      }
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = scanStream;
+        video.classList.remove("hidden");
+        await video.play();
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        const tick = async () => {
+          if (!scanStream) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes.length && codes[0].rawValue) {
+              processQRCode(codes[0].rawValue.trim());
+              stopCameraScan();
+              return;
+            }
+          } catch {}
+          scanLoopId = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (err) {
+        alert("Camera open nahi ho paya: " + err.message);
+      }
+    }
+
+    function stopCameraScan() {
+      if (scanLoopId) cancelAnimationFrame(scanLoopId);
+      scanLoopId = null;
+      if (scanStream) {
+        scanStream.getTracks().forEach(t => t.stop());
+        scanStream = null;
+      }
+      const video = document.getElementById("qr-video");
+      video.classList.add("hidden");
+    }
+
+    function viewBookingTicket(bookingId) {
+      const b = allBookingsCache.find(x => x.bookingId === bookingId);
+      if (!b) return;
+      renderTickets(b);
+      showSection("step-ticket");
+    }
+
+    function exportCSV() {
+      const rows = flattenMembers();
+      const header = ["BookingID", "Bus", "Type", "Name", "Age", "Relation", "Mobile", "Address", "DeparturePresent", "ReturnPresent"];
+      const lines = [header.join(",")];
+      rows.forEach(({ booking: b, member: m }) => {
+        lines.push([
+          b.bookingId, b.busNumber, b.bookingType, m.name, m.age, m.relation, b.mobile,
+          `"${(b.address || "").replace(/"/g, '""')}"`, m.departurePresent, m.returnPresent
+        ].join(","));
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "khatu-shyam-yatra-2027.csv";
+      a.click();
+    }
+
+    function downloadHandoverPackage() {
+      const pkg = {
+        project: "Khatu Shyam Yatra 2027",
+        exportedAt: new Date().toISOString(),
+        adminCodeHint: "Use same HTML file + admin code 82468246557913",
+        bookings: allBookingsCache
+      };
+      const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "yatra-2027-handover.json";
+      a.click();
+    }
+
+    syncAdminUI();
   </script>
 </body>
 </html>
