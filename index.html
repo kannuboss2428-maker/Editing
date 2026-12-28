@@ -1,583 +1,495 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Horizon Ultra 3D - Open World Driving</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>श्री खाटू श्याम नि:शुल्क यात्रा 2027 | माल की ढाणी, सांगानेर</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
     body {
-      background-color: #050508;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      color: #fff;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background: linear-gradient(135deg, #1a0b02 0%, #3b1506 50%, #1a0b02 100%);
+      color: #fef3c7;
+      min-height: 100vh;
     }
-
-    #game-container {
-      position: relative;
-      width: 100%;
-      height: 100%;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Modern Speedometer & HUD UI */
-    .hud {
-      position: absolute;
-      bottom: 25px;
-      right: 35px;
-      background: rgba(12, 16, 26, 0.75);
+    .glass-card {
+      background: rgba(45, 18, 6, 0.85);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 242, 254, 0.3);
-      border-radius: 20px;
-      padding: 20px 30px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-      pointer-events: none;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     }
-
-    .speed-val {
-      font-size: 52px;
-      font-weight: 900;
-      background: linear-gradient(180deg, #ffffff, #00f2fe);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1;
-    }
-
-    .speed-unit {
-      font-size: 14px;
-      color: #8a94a6;
-      letter-spacing: 2px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .gear-box {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .gear-badge {
-      background: linear-gradient(135deg, #ff007f, #7928ca);
-      padding: 6px 18px;
-      border-radius: 10px;
-      font-size: 24px;
-      font-weight: 900;
-      box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
-    }
-
-    .nos-indicator {
-      font-size: 12px;
-      font-weight: 700;
-      color: #00ffcc;
-      text-shadow: 0 0 8px rgba(0, 255, 204, 0.8);
-    }
-
-    /* Car Selector Overlay */
-    .selector-bar {
-      position: absolute;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 15px;
-      background: rgba(15, 17, 23, 0.8);
-      backdrop-filter: blur(10px);
-      padding: 10px 20px;
-      border-radius: 50px;
-      border: 1px solid rgba(255,255,255,0.1);
-      z-index: 10;
-    }
-
-    .car-btn {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.2);
+    .gold-btn {
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
       color: #fff;
-      padding: 8px 20px;
-      border-radius: 30px;
-      cursor: pointer;
       font-weight: 700;
-      font-size: 14px;
-      transition: all 0.2s ease;
+      transition: all 0.2s;
     }
-
-    .car-btn:hover, .car-btn.active {
-      background: linear-gradient(135deg, #00c6ff, #0072ff);
-      border-color: #00f2fe;
-      box-shadow: 0 0 15px rgba(0, 198, 255, 0.5);
+    .gold-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
     }
-
-    /* Controls Guide Overlay */
-    .controls-guide {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      background: rgba(12, 16, 26, 0.7);
-      backdrop-filter: blur(8px);
-      border-radius: 12px;
-      padding: 14px;
-      border: 1px solid rgba(255,255,255,0.1);
-      font-size: 12px;
-      color: #ccc;
-      line-height: 1.8;
-      pointer-events: none;
+    .hidden { display: none !important; }
+    .qr-box canvas, .qr-box img {
+      margin: 0 auto;
+      border: 6px solid #fff;
+      border-radius: 8px;
     }
-
-    .key {
-      background: #252836;
-      color: #00f2fe;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: bold;
-      border: 1px solid rgba(0,242,254,0.3);
-    }
-
-    /* Nitro Flame Effect Overlay Flash */
-    .nitro-overlay {
-      position: absolute;
-      top: 0; left: 0; width: 100%; height: 100%;
-      pointer-events: none;
-      box-shadow: inset 0 0 100px rgba(255, 0, 100, 0);
-      transition: box-shadow 0.1s ease;
-    }
-
-    .nitro-active {
-      box-shadow: inset 0 0 100px rgba(255, 0, 100, 0.4);
+    @media print {
+      body { background: #fff; color: #000; }
+      .no-print { display: none !important; }
+      .glass-card { background: #fff; color: #000; border: 2px solid #000; box-shadow: none; }
     }
   </style>
-
-  <!-- Three.js Engine & Orbit Controls -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
-<body>
+<body class="p-3 md:p-6">
 
-  <div id="game-container">
-    <div class="nitro-overlay" id="nitroFx"></div>
+  <!-- Header -->
+  <header class="max-w-4xl mx-auto text-center mb-6 no-print">
+    <p class="text-amber-400 text-sm font-semibold tracking-wider">|| जय श्री श्याम || हारे का सहारा, बाबा श्याम हमारा ||</p>
+    <h1 class="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400 mt-1">
+      श्री खाटू श्याम नि:शुल्क यात्रा 2027
+    </h1>
+    <p class="text-amber-200/80 text-sm mt-1">5वीं पावन यात्रा • 5 बसों के साथ • माल की ढाणी, सांगानेर (जयपुर)</p>
+  </header>
 
-    <!-- Car Switcher -->
-    <div class="selector-bar">
-      <button class="car-btn active" id="btnEcco" onclick="switchCar('ecco')">🚐 EECO VAN (5 Lakh KM/H)</button>
-      <button class="car-btn" id="btnBmw" onclick="switchCar('bmw')">🏎️ BMW M4 SPORT</button>
-    </div>
+  <main class="max-w-4xl mx-auto">
 
-    <!-- Keybind Guide -->
-    <div class="controls-guide">
-      <div><span class="key">W</span> / <span class="key">S</span> : Accelerate / Reverse</div>
-      <div><span class="key">A</span> / <span class="key">D</span> : Steer Left / Right</div>
-      <div><span class="key">SPACE</span> : Handbrake</div>
-      <div><span class="key">E</span> / <span class="key">Q</span> : Shift Gear Up / Down (1-10)</div>
-      <div><span class="key">SHIFT</span> : Exhaust Flame & Beast Boost ⚡</div>
-    </div>
-
-    <!-- Speed & Gear HUD -->
-    <div class="hud">
-      <div class="speed-val" id="speedometer">0</div>
-      <div class="speed-unit">KM / H</div>
-      <div class="gear-box">
-        <div class="gear-badge" id="gearDisplay">G 1</div>
-        <div class="nos-indicator" id="nosText">EXHAUST READY</div>
+    <!-- STEP 1: Yatra Plan Intro (Read + Listen + Skip) -->
+    <section id="step-plan" class="glass-card rounded-2xl p-5 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h2 class="text-2xl font-bold text-amber-300">🚩 यात्रा का पूरा प्लान (फागुन 2027)</h2>
+        <div class="flex gap-2">
+          <button id="btn-listen" onclick="toggleSpeech()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center gap-2">
+            🔊 प्लान सुनें
+          </button>
+          <button onclick="showSection('step-choice')" class="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-200 text-sm font-semibold border border-amber-400/30">
+            Skip (आगे बढ़ें) ➔
+          </button>
+        </div>
       </div>
-    </div>
-  </div>
 
-  <script>
-    // --- THREE.JS ENGINE SETUP ---
-    const container = document.getElementById('game-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0d14);
-    scene.fog = new THREE.FogExp2(0x0a0d14, 0.00015);
+      <div id="plan-text" class="space-y-3 text-amber-50/95 leading-relaxed text-base md:text-lg bg-black/25 p-5 rounded-xl border border-amber-500/20">
+        <p>🙏 <strong>जय श्री श्याम!</strong> हर साल की तरह इस बार <strong>फागुन 2027</strong> में हम अपनी <strong>5वीं नि:शुल्क (फ्री) खाटू श्याम यात्रा</strong> लेकर जा रहे हैं। इस बार <strong>5 बसों</strong> का काफिला जाएगा।</p>
+        <ul class="list-disc list-inside space-y-2 ml-2">
+          <li><strong>शुरुआत:</strong> सभी बसें <strong>माल की ढाणी, सांगानेर (जयपुर)</strong> से रवाना होंगी।</li>
+          <li><strong>रींगस पड़ाव:</strong> बसें रींगस पर रुकेंगी। जिन भक्तों को रींगस से पैदल (निशान लेकर) खाटू जाना है, वे वहां उतर सकते हैं।</li>
+          <li><strong>खाटू पार्किंग:</strong> बाकी यात्रियों के साथ बसें खाटू श्याम जी की पार्किंग में खड़ी होंगी। सभी यात्री पैदल दर्शन करके वापस उसी बस तक लौटेंगे।</li>
+          <li><strong>नि:शुल्क भोजन व वापसी:</strong> रास्ते में भोजन के लिए बसें रुकेंगी। खाना-पीना और यात्रा पूरी तरह <strong>नि:शुल्क (फ्री)</strong> है। अंत में बसें सभी को वापस <strong>माल की ढाणी</strong> ही उतारेंगी।</li>
+          <li><strong>डिजिटल टिकट (2 QR कोड):</strong> रजिस्ट्रेशन के बाद आपको <strong>2 QR कोड</strong> मिलेंगे — <em>पहला कोड</em> जाते समय बस में बैठने की हाजिरी के लिए, और <em>दूसरा कोड</em> दर्शन के बाद वापसी में बस में बैठने की हाजिरी के लिए। (बच्चों या फोन बंद होने पर नाम से भी हाजिरी लग जाएगी।)</li>
+        </ul>
+      </div>
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 20000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    container.appendChild(renderer.domElement);
+      <div class="mt-6 text-center">
+        <button onclick="stopSpeech(); showSection('step-choice')" class="gold-btn px-8 py-3 rounded-xl text-lg w-full md:w-auto">
+          बुकिंग शुरू करें ➔
+        </button>
+      </div>
+    </section>
 
-    // --- LIGHTING (Horizon Style Soft Sunlight) ---
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
-    scene.add(ambientLight);
+    <!-- STEP 2: Booking Type Choice -->
+    <section id="step-choice" class="hidden glass-card rounded-2xl p-6 md:p-8">
+      <button onclick="showSection('step-plan')" class="text-sm text-amber-300 hover:underline mb-4 inline-block">← प्लान दोबारा देखें</button>
+      <h2 class="text-2xl font-bold text-amber-300 text-center mb-6">बुकिंग का प्रकार चुनें</h2>
 
-    const sunLight = new THREE.DirectionalLight(0xfffaed, 1.8);
-    sunLight.position.set(1000, 2000, 1000);
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 5000;
-    const d = 1000;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
-    scene.add(sunLight);
+      <div class="grid md:grid-cols-2 gap-5">
+        <button onclick="openBookingForm('single')" class="text-left p-6 rounded-2xl bg-black/30 hover:bg-amber-900/40 border-2 border-amber-400/40 hover:border-amber-300 transition">
+          <div class="text-4xl mb-2">🧍</div>
+          <h3 class="text-xl font-bold text-amber-200">सिंगल पर्सन बुकिंग</h3>
+          <p class="text-sm text-amber-100/75 mt-2">सिर्फ 1 यात्री की बुकिंग। नाम, मोबाइल OTP, पता और फोटो के साथ 2 QR कोड तुरंत मिलेंगे।</p>
+        </button>
 
-    // --- ULTRA HUGE OPEN WORLD MAP (BGMI Highway Level) ---
-    const mapGroup = new THREE.Group();
-    scene.add(mapGroup);
+        <button onclick="openBookingForm('group')" class="text-left p-6 rounded-2xl bg-black/30 hover:bg-amber-900/40 border-2 border-orange-400/40 hover:border-orange-300 transition">
+          <div class="text-4xl mb-2">👨‍👩‍👧‍👦</div>
+          <h3 class="text-xl font-bold text-amber-200">ग्रुप / फैमिली बुकिंग</h3>
+          <p class="text-sm text-amber-100/75 mt-2">परिवार (बच्चे, पत्नी) या दोस्तों के साथ बुकिंग। <strong>पूरे ग्रुप को एक ही बस (जैसे Bus No. 1)</strong> मिलेगी ताकि सब साथ जा सकें।</p>
+        </button>
+      </div>
+    </section>
 
-    // Giant Terrain
-    const terrainGeo = new THREE.PlaneGeometry(30000, 30000, 64, 64);
-    const terrainMat = new THREE.MeshStandardMaterial({
-      color: 0x1a2417,
-      roughness: 0.9,
-      metalness: 0.1
-    });
-    const terrain = new THREE.Mesh(terrainGeo, terrainMat);
-    terrain.rotation.x = -Math.PI / 2;
-    terrain.receiveShadow = true;
-    mapGroup.add(terrain);
+    <!-- STEP 3: Registration Form -->
+    <section id="step-form" class="hidden glass-card rounded-2xl p-5 md:p-8">
+      <button onclick="showSection('step-choice')" class="text-sm text-amber-300 hover:underline mb-4 inline-block">← पीछे जाएं</button>
+      <h2 id="form-title" class="text-2xl font-bold text-amber-300 mb-5">यात्री रजिस्ट्रेशन</h2>
 
-    // Endless Highway Loop Structure
-    const roadWidth = 40;
-    const roadLength = 25000;
-    const roadGeo = new THREE.PlaneGeometry(roadWidth, roadLength);
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x111115, roughness: 0.4 });
+      <form id="booking-form" class="space-y-5">
+        <!-- Main Yatri Details -->
+        <div class="p-4 rounded-xl bg-black/30 border border-amber-400/20 space-y-4">
+          <h3 class="font-bold text-amber-200" id="lead-title">मुख्य यात्री की जानकारी</h3>
 
-    // Main Highway
-    const roadMain = new THREE.Mesh(roadGeo, roadMat);
-    roadMain.rotation.x = -Math.PI / 2;
-    roadMain.position.y = 0.1;
-    roadMain.receiveShadow = true;
-    mapGroup.add(roadMain);
+          <div class="grid md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-amber-200 mb-1">यात्री का पूरा नाम *</label>
+              <input type="text" id="yatri-name" required placeholder="जैसे: रमेश कुमार" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300" />
+            </div>
+            <div>
+              <label class="block text-sm text-amber-200 mb-1">उम्र (Age) *</label>
+              <input type="number" id="yatri-age" required min="1" max="110" placeholder="जैसे: 28" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300" />
+            </div>
+          </div>
 
-    // Cross Highway
-    const roadCross = new THREE.Mesh(new THREE.PlaneGeometry(roadLength, roadWidth), roadMat);
-    roadCross.rotation.x = -Math.PI / 2;
-    roadCross.position.y = 0.15;
-    roadCross.receiveShadow = true;
-    mapGroup.add(roadCross);
+          <!-- Mobile + OTP -->
+          <div class="grid md:grid-cols-2 gap-4 items-end">
+            <div>
+              <label class="block text-sm text-amber-200 mb-1">मोबाइल नंबर (OTP वेरिफिकेशन के लिए) *</label>
+              <div class="flex gap-2">
+                <input type="tel" id="yatri-mobile" required pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का नंबर" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300" />
+                <button type="button" onclick="sendDemoOTP()" class="px-4 py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold whitespace-nowrap">OTP भेजें</button>
+              </div>
+            </div>
+            <div id="otp-box" class="hidden">
+              <label class="block text-sm text-emerald-300 mb-1">OTP डालें (डेमो OTP: <span id="demo-otp-show" class="font-bold"></span>)</label>
+              <div class="flex gap-2">
+                <input type="text" id="otp-input" maxlength="6" placeholder="OTP दर्ज करें" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-emerald-400/50 text-white focus:outline-none" />
+                <button type="button" onclick="verifyOTP()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold whitespace-nowrap">Verify</button>
+              </div>
+            </div>
+          </div>
+          <p id="otp-status" class="text-xs text-amber-300 hidden"></p>
 
-    // Road Markings (Lines)
-    const lineMat = new THREE.MeshBasicMaterial({ color: 0xffcc00 });
-    for (let z = -roadLength / 2; z < roadLength / 2; z += 60) {
-      const lineGeo = new THREE.PlaneGeometry(1.5, 30);
-      const line = new THREE.Mesh(lineGeo, lineMat);
-      line.rotation.x = -Math.PI / 2;
-      line.position.set(0, 0.2, z);
-      mapGroup.add(line);
-    }
+          <div>
+            <label class="block text-sm text-amber-200 mb-1">घर का पूरा पता *</label>
+            <textarea id="yatri-address" required rows="2" placeholder="मकान नं., गली/मोहल्ला, माल की ढाणी, सांगानेर, जयपुर" class="w-full px-3 py-2.5 rounded-lg bg-black/50 border border-amber-400/40 text-white focus:outline-none focus:border-amber-300"></textarea>
+          </div>
 
-    // Street Lights & Environment Props Generator
-    const poleGeo = new THREE.CylinderGeometry(0.3, 0.5, 18);
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.8 });
-    const lampGeo = new THREE.SphereGeometry(1.2, 16, 16);
-    const lampMat = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
+          <!-- Photo Upload -->
+          <div>
+            <label class="block text-sm text-amber-200 mb-1">यात्री का फोटो (पहचान के लिए) *</label>
+            <div class="flex items-center gap-4">
+              <input type="file" id="yatri-photo" accept="image/*" required onchange="previewPhoto(event, 'lead-preview')" class="text-sm text-amber-100 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-amber-600 file:text-white file:font-semibold hover:file:bg-amber-500" />
+              <img id="lead-preview" class="hidden w-16 h-16 rounded-lg object-cover border-2 border-amber-400" alt="Preview" />
+            </div>
+          </div>
+        </div>
 
-    for (let z = -10000; z < 10000; z += 300) {
-      [-24, 24].forEach(x => {
-        const pole = new THREE.Mesh(poleGeo, poleMat);
-        pole.position.set(x, 9, z);
-        pole.castShadow = true;
-        mapGroup.add(pole);
+        <!-- Group Members Section (Only for Group Booking) -->
+        <div id="group-section" class="hidden p-4 rounded-xl bg-black/30 border border-orange-400/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-orange-300">साथ जाने वाले अन्य सदस्य (बच्चे / पत्नी / परिवार)</h3>
+              <p class="text-xs text-amber-200/70">पूरे ग्रुप को एक ही बस अलॉट की जाएगी। जिनके पास फोन नहीं है उनकी हाजिरी नाम से भी लग सकेगी।</p>
+            </div>
+            <button type="button" onclick="addGroupMember()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-sm font-bold">+ सदस्य जोड़ें</button>
+          </div>
+          <div id="group-members-list" class="space-y-3"></div>
+        </div>
 
-        const lamp = new THREE.Mesh(lampGeo, lampMat);
-        lamp.position.set(x, 18, z);
-        mapGroup.add(lamp);
-      });
-    }
+        <button type="submit" id="submit-btn" class="gold-btn w-full py-3.5 rounded-xl text-lg">
+          रजिस्टर करें और 2 QR कोड प्राप्त करें 🙏
+        </button>
+      </form>
+    </section>
 
-    // High Buildings / Scenery
-    const bldgMat = new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.3 });
-    for (let i = 0; i < 150; i++) {
-      const h = 50 + Math.random() * 200;
-      const bldgGeo = new THREE.BoxGeometry(40 + Math.random() * 60, h, 40 + Math.random() * 60);
-      const bldg = new THREE.Mesh(bldgGeo, bldgMat);
-      const side = Math.random() > 0.5 ? 1 : -1;
-      bldg.position.set(side * (80 + Math.random() * 800), h / 2, (Math.random() - 0.5) * 15000);
-      bldg.castShadow = true;
-      mapGroup.add(bldg);
-    }
+    <!-- STEP 4: Ticket & 2 QR Codes Result -->
+    <section id="step-ticket" class="hidden glass-card rounded-2xl p-5 md:p-8 text-center">
+      <div class="no-print mb-4">
+        <span class="inline-block px-4 py-1 rounded-full bg-emerald-600/30 border border-emerald-400 text-emerald-300 text-sm font-bold">
+          ✅ रजिस्ट्रेशन सफल! आपका डेटा सुरक्षित हो गया है।
+        </span>
+      </div>
 
-    // --- CAR VEHICLE BUILDERS ---
-    const vehicleGroup = new THREE.Group();
-    scene.add(vehicleGroup);
+      <h2 class="text-2xl font-extrabold text-amber-300">खाटू श्याम यात्रा टिकट (2027)</h2>
+      <p id="ticket-bus-badge" class="inline-block mt-2 px-4 py-1 rounded-lg bg-orange-600 text-white font-bold text-lg"></p>
 
-    let eccoMesh, bmwMesh;
-    let exhaustFlames = [];
+      <div id="tickets-container" class="mt-6 space-y-6 text-left"></div>
 
-    // Create Exhaust Flame Particles
-    const flameGeo = new THREE.ConeGeometry(0.4, 3, 8);
-    flameGeo.rotateX(-Math.PI / 2);
-    const flameMat = new THREE.MeshBasicMaterial({ color: 0xff3300 });
+      <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
+        <button onclick="window.print()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+          🖨️ टिकट प्रिंट / Save PDF करें
+        </button>
+        <button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 font-bold border border-amber-400/30">
+          नई बुकिंग करें
+        </button>
+      </div>
+    </section>
 
-    function createExhaust(x, y, z) {
-      const flame = new THREE.Mesh(flameGeo, flameMat);
-      flame.position.set(x, y, z);
-      flame.visible = false;
-      exhaustFlames.push(flame);
-      return flame;
-    }
+  </main>
 
-    // 1. Maruti EECO Van Procedural 3D Model
-    function buildEccoVan() {
-      const ecco = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.1, roughness: 0.2 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.9, roughness: 0.1 });
-      const bumperMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.8 });
+  <!-- Firebase Module Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-      // Main Box Body
-      const bodyGeo = new THREE.BoxGeometry(4.2, 4.5, 9);
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.position.y = 3;
-      body.castShadow = true;
-      ecco.add(body);
-
-      // Cabin Front Slope
-      const frontGeo = new THREE.BoxGeometry(4.15, 2.2, 2.5);
-      const front = new THREE.Mesh(frontGeo, bodyMat);
-      front.position.set(0, 1.8, 4.5);
-      ecco.add(front);
-
-      // Windows
-      const windshieldGeo = new THREE.PlaneGeometry(3.8, 2);
-      const windshield = new THREE.Mesh(windshieldGeo, glassMat);
-      windshield.position.set(0, 3.4, 4.56);
-      windshield.rotation.x = -0.15;
-      ecco.add(windshield);
-
-      // Bumpers
-      const bumperGeo = new THREE.BoxGeometry(4.3, 1.2, 0.5);
-      const bumper = new THREE.Mesh(bumperGeo, bumperMat);
-      bumper.position.set(0, 1.2, 5.75);
-      ecco.add(bumper);
-
-      // Exhaust Pipe + Flames
-      ecco.add(createExhaust(-1.2, 0.8, -4.6));
-      ecco.add(createExhaust(1.2, 0.8, -4.6));
-
-      return ecco;
-    }
-
-    // 2. BMW M4 Sport Procedural 3D Model
-    function buildBmwCar() {
-      const bmw = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0055ff, metalness: 0.8, roughness: 0.2 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.9, roughness: 0.05 });
-      const carbonMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5 });
-
-      // Sleek Low Body
-      const bodyGeo = new THREE.BoxGeometry(4.4, 2.2, 9.5);
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.position.y = 1.8;
-      body.castShadow = true;
-      bmw.add(body);
-
-      // Roof Coupe Top
-      const roofGeo = new THREE.BoxGeometry(3.8, 1.6, 4.5);
-      const roof = new THREE.Mesh(roofGeo, bodyMat);
-      roof.position.set(0, 3.3, -0.5);
-      bmw.add(roof);
-
-      // Windshield
-      const windshieldGeo = new THREE.PlaneGeometry(3.6, 1.8);
-      const windshield = new THREE.Mesh(windshieldGeo, glassMat);
-      windshield.position.set(0, 3.1, 1.8);
-      windshield.rotation.x = -0.55;
-      bmw.add(windshield);
-
-      // Quad Exhaust Pipes + Flames
-      bmw.add(createExhaust(-1.2, 0.9, -4.8));
-      bmw.add(createExhaust(1.2, 0.9, -4.8));
-
-      return bmw;
-    }
-
-    // Wheels Builder
-    const wheelGeo = new THREE.CylinderGeometry(1.1, 1.1, 0.9, 24);
-    wheelGeo.rotateZ(Math.PI / 2);
-    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.7 });
-
-    function addWheels(parent) {
-      const positions = [
-        [-2.2, 1.1, 2.8], [2.2, 1.1, 2.8],
-        [-2.2, 1.1, -2.8], [2.2, 1.1, -2.8]
-      ];
-      positions.forEach(pos => {
-        const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-        wheel.position.set(...pos);
-        wheel.castShadow = true;
-        parent.add(wheel);
-      });
-    }
-
-    eccoMesh = buildEccoVan();
-    addWheels(eccoMesh);
-    vehicleGroup.add(eccoMesh);
-
-    bmwMesh = buildBmwCar();
-    addWheels(bmwMesh);
-    vehicleGroup.add(bmwMesh);
-    bmwMesh.visible = false;
-
-    let activeCarType = 'ecco';
-
-    function switchCar(type) {
-      activeCarType = type;
-      document.getElementById('btnEcco').classList.toggle('active', type === 'ecco');
-      document.getElementById('btnBmw').classList.toggle('active', type === 'bmw');
-
-      eccoMesh.visible = (type === 'ecco');
-      bmwMesh.visible = (type === 'bmw');
-    }
-
-    // --- CAR PHYSICS & CONTROL SYSTEM ---
-    const keys = { w: false, a: false, s: false, d: false, space: false, shift: false };
-    let currentSpeed = 0;
-    let gear = 1;
-    const maxGears = 10;
-    let steeringAngle = 0;
-
-    // Gear Speeds Scaling Table (Max Gear 10 = 500,000 KM/H Limit)
-    const gearMaxSpeeds = {
-      1: 150,
-      2: 400,
-      3: 1200,
-      4: 3500,
-      5: 10000,
-      6: 30000,
-      7: 80000,
-      8: 180000,
-      9: 320000,
-      10: 500000
+    const firebaseConfig = {
+      apiKey: "AIzaSyBAMcBmWWwNFoKsjd79dV6UuqxwNqqdFz8",
+      authDomain: "khatu-shyam-yatra-2027.firebaseapp.com",
+      projectId: "khatu-shyam-yatra-2027",
+      storageBucket: "khatu-shyam-yatra-2027.firebasestorage.app",
+      messagingSenderId: "386421173363",
+      appId: "1:386421173363:web:04251ff97c5987af600e06",
+      measurementId: "G-K3C6NB0EM8"
     };
 
-    // Keyboard Listeners
-    window.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w') keys.w = true;
-      if (k === 's') keys.s = true;
-      if (k === 'a') keys.a = true;
-      if (k === 'd') keys.d = true;
-      if (e.code === 'Space') keys.space = true;
-      if (e.key === 'Shift') keys.shift = true;
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const db = getFirestore(app);
 
-      // Gear Shifts
-      if (k === 'e') {
-        if (gear < maxGears) gear++;
-        updateGearUI();
+    // Expose save function globally
+    window.saveYatriToFirebase = async (data) => {
+      try {
+        const docRef = await addDoc(collection(db, "yatra_bookings_2027"), {
+          ...data,
+          createdAt: serverTimestamp()
+        });
+        return { ok: true, id: docRef.id };
+      } catch (err) {
+        console.error("Firebase Save Error:", err);
+        return { ok: false, error: err.message };
       }
-      if (k === 'q') {
-        if (gear > 1) gear--;
-        updateGearUI();
-      }
-    });
+    };
+  </script>
 
-    window.addEventListener('keyup', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w') keys.w = false;
-      if (k === 's') keys.s = false;
-      if (k === 'a') keys.a = false;
-      if (k === 'd') keys.d = false;
-      if (e.code === 'Space') keys.space = false;
-      if (e.key === 'Shift') keys.shift = false;
-    });
+  <!-- App Logic -->
+  <script>
+    let bookingType = 'single';
+    let generatedOTP = null;
+    let isOtpVerified = false;
+    let leadPhotoBase64 = '';
+    let memberCount = 0;
 
-    function updateGearUI() {
-      document.getElementById('gearDisplay').innerText = `G ${gear}`;
+    function showSection(id) {
+      ['step-plan', 'step-choice', 'step-form', 'step-ticket'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // --- GAME LOOP & ANIMATION ---
-    const clock = new THREE.Clock();
-
-    function updatePhysics() {
-      const delta = clock.getDelta();
-      const topSpeedLimit = gearMaxSpeeds[gear];
-
-      // Acceleration Logic
-      let accelPower = (topSpeedLimit * 0.4) + (gear * 150);
-      if (keys.shift) {
-        accelPower *= 2.5; // Nitro Beast Boost
+    // Voice Narration (Read Aloud Plan)
+    function toggleSpeech() {
+      const btn = document.getElementById('btn-listen');
+      if (window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
       }
+      const text = document.getElementById('plan-text').innerText;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'hi-IN';
+      utter.rate = 0.95;
+      utter.onend = () => { btn.innerHTML = '🔊 प्लान सुनें'; };
+      window.speechSynthesis.speak(utter);
+      btn.innerHTML = '⏹ रोकें';
+    }
 
-      if (keys.w) {
-        if (currentSpeed < topSpeedLimit) {
-          currentSpeed += accelPower * delta;
-        }
-      } else if (keys.s) {
-        if (currentSpeed > -200) {
-          currentSpeed -= accelPower * 0.8 * delta;
+    function stopSpeech() {
+      window.speechSynthesis.cancel();
+      document.getElementById('btn-listen').innerHTML = '🔊 प्लान सुनें';
+    }
+
+    function openBookingForm(type) {
+      bookingType = type;
+      const groupSec = document.getElementById('group-section');
+      const formTitle = document.getElementById('form-title');
+      const leadTitle = document.getElementById('lead-title');
+
+      if (type === 'group') {
+        formTitle.innerText = '👨‍👩‍👧‍👦 ग्रुप / फैमिली बुकिंग';
+        leadTitle.innerText = 'ग्रुप लीडर (मुख्य यात्री) की जानकारी';
+        groupSec.classList.remove('hidden');
+        if (document.getElementById('group-members-list').children.length === 0) {
+          addGroupMember();
         }
       } else {
-        // Natural Friction Drag
-        currentSpeed *= 0.985;
+        formTitle.innerText = '🧍 सिंगल पर्सन बुकिंग';
+        leadTitle.innerText = 'यात्री की जानकारी';
+        groupSec.classList.add('hidden');
       }
+      showSection('step-form');
+    }
 
-      // Handbrake Break Logic
-      if (keys.space) {
-        currentSpeed *= 0.88;
+    // Demo OTP System (Replace with Firebase Phone Auth later for live SMS)
+    function sendDemoOTP() {
+      const mobile = document.getElementById('yatri-mobile').value.trim();
+      if (!/^[0-9]{10}$/.test(mobile)) {
+        alert('कृपया सही 10 अंकों का मोबाइल नंबर डालें।');
+        return;
       }
+      generatedOTP = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('demo-otp-show').innerText = generatedOTP;
+      document.getElementById('otp-box').classList.remove('hidden');
+      isOtpVerified = false;
+      const st = document.getElementById('otp-status');
+      st.classList.remove('hidden');
+      st.innerText = 'OTP भेजा गया! कृपया वेरिफाई करें।';
+      st.className = 'text-xs text-amber-300';
+    }
 
-      // Steering Logic
-      const turnSens = 0.025 - Math.min(0.02, (Math.abs(currentSpeed) / 500000) * 0.02);
-      if (keys.a) steeringAngle += turnSens;
-      if (keys.d) steeringAngle -= turnSens;
+    function verifyOTP() {
+      const entered = document.getElementById('otp-input').value.trim();
+      const st = document.getElementById('otp-status');
+      if (entered === generatedOTP) {
+        isOtpVerified = true;
+        st.innerText = '✅ मोबाइल नंबर वेरिफाई हो गया!';
+        st.className = 'text-xs text-emerald-400 font-bold';
+      } else {
+        isOtpVerified = false;
+        st.innerText = '❌ गलत OTP, कृपया दोबारा जांचें।';
+        st.className = 'text-xs text-red-400 font-bold';
+      }
+    }
 
-      steeringAngle *= 0.9;
-      vehicleGroup.rotation.y += steeringAngle * (currentSpeed / 200);
+    // Compress Photo to Base64 so it easily fits in Firestore
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSize = 260;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h = (h * maxSize) / w; w = maxSize; }
+          else if (h > maxSize) { w = (w * maxSize) / h; h = maxSize; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.65));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-      // Move Vehicle Forward in 3D Space
-      const moveDistance = (currentSpeed / 3.6) * delta;
-      vehicleGroup.translateZ(moveDistance * 0.1);
-
-      // Exhaust Fire Nitro Animation
-      const isFire = keys.shift && Math.abs(currentSpeed) > 10;
-      exhaustFlames.forEach(flame => {
-        flame.visible = isFire;
-        if (isFire) {
-          flame.scale.set(1 + Math.random(), 1 + Math.random() * 2, 1 + Math.random());
-        }
+    function previewPhoto(event, imgId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, (base64) => {
+        leadPhotoBase64 = base64;
+        const img = document.getElementById(imgId);
+        img.src = base64;
+        img.classList.remove('hidden');
       });
-
-      document.getElementById('nitroFx').classList.toggle('nitro-active', isFire);
-      document.getElementById('nosText').innerText = isFire ? "🔥 EXHAUST FIRE ACTIVE!" : "EXHAUST READY";
-      document.getElementById('nosText').style.color = isFire ? "#ff0055" : "#00ffcc";
-
-      // Smooth Camera Follow System (Horizon Third-Person View)
-      const targetVehicle = activeCarType === 'ecco' ? eccoMesh : bmwMesh;
-      const camOffset = new THREE.Vector3(0, 12, -28);
-      camOffset.applyQuaternion(vehicleGroup.quaternion);
-      
-      camera.position.lerp(vehicleGroup.position.clone().add(camOffset), 0.1);
-      camera.lookAt(vehicleGroup.position.clone().add(new THREE.Vector3(0, 4, 15).applyQuaternion(vehicleGroup.quaternion)));
-
-      // Update Speedometer UI
-      document.getElementById('speedometer').innerText = Math.floor(Math.abs(currentSpeed)).toLocaleString();
     }
 
-    function animate() {
-      requestAnimationFrame(animate);
-      updatePhysics();
-      renderer.render(scene, camera);
+    function addGroupMember() {
+      memberCount++;
+      const div = document.createElement('div');
+      div.className = 'p-3 rounded-lg bg-black/40 border border-orange-400/20 grid md:grid-cols-4 gap-3 items-center';
+      div.innerHTML = `
+        <input type="text" class="gm-name px-3 py-2 rounded bg-black/60 border border-amber-400/30 text-white text-sm" placeholder="सदस्य का नाम *" required />
+        <input type="number" class="gm-age px-3 py-2 rounded bg-black/60 border border-amber-400/30 text-white text-sm" placeholder="उम्र *" required min="1" max="110" />
+        <select class="gm-rel px-3 py-2 rounded bg-black/60 border border-amber-400/30 text-white text-sm">
+          <option value="पत्नी">पत्नी</option>
+          <option value="बेटा/बेटी">बेटा/बेटी</option>
+          <option value="माता/पिता">माता/पिता</option>
+          <option value="दोस्त/अन्य">दोस्त/अन्य</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="px-3 py-2 rounded bg-red-600/80 hover:bg-red-500 text-white text-xs font-bold">हटाएं</button>
+      `;
+      document.getElementById('group-members-list').appendChild(div);
     }
 
-    animate();
+    // Submit Form
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isOtpVerified) {
+        alert('कृपया पहले अपना मोबाइल नंबर OTP से Verify करें।');
+        return;
+      }
 
-    // Window Resize Handler
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.innerText = 'सेव हो रहा है... कृपया प्रतीक्षा करें';
+
+      const bookingId = 'KSY27-' + Date.now().toString().slice(-6);
+      const busNumber = 'Bus No. ' + (Math.floor(Math.random() * 5) + 1); // 5 buses auto-assign (same bus for whole group)
+
+      const leadMember = {
+        memberId: bookingId + '-M1',
+        name: document.getElementById('yatri-name').value.trim(),
+        age: document.getElementById('yatri-age').value.trim(),
+        relation: 'मुख्य यात्री',
+        photo: leadPhotoBase64,
+        qrDeparture: bookingId + '-M1-DEP', // 1st QR: Jate samay
+        qrReturn: bookingId + '-M1-RET',    // 2nd QR: Wapsi samay
+        departurePresent: false,
+        returnPresent: false
+      };
+
+      const members = [leadMember];
+      if (bookingType === 'group') {
+        document.querySelectorAll('#group-members-list > div').forEach((row, idx) => {
+          const mid = `${bookingId}-M${idx + 2}`;
+          members.push({
+            memberId: mid,
+            name: row.querySelector('.gm-name').value.trim(),
+            age: row.querySelector('.gm-age').value.trim(),
+            relation: row.querySelector('.gm-rel').value,
+            photo: leadPhotoBase64, // Family reference photo
+            qrDeparture: mid + '-DEP',
+            qrReturn: mid + '-RET',
+            departurePresent: false,
+            returnPresent: false
+          });
+        });
+      }
+
+      const bookingData = {
+        bookingId,
+        bookingType,
+        busNumber,
+        mobile: document.getElementById('yatri-mobile').value.trim(),
+        address: document.getElementById('yatri-address').value.trim(),
+        totalMembers: members.length,
+        members
+      };
+
+      const res = await window.saveYatriToFirebase(bookingData);
+      if (!res.ok) {
+        alert('Firebase में डेटा सेव नहीं हो पाया (शायद Firestore rules बंद हैं)। टिकट फिर भी दिखाया जा रहा है। Error: ' + res.error);
+      }
+
+      renderTickets(bookingData);
+      showSection('step-ticket');
+      btn.disabled = false;
+      btn.innerText = 'रजिस्टर करें और 2 QR कोड प्राप्त करें 🙏';
     });
+
+    function renderTickets(data) {
+      document.getElementById('ticket-bus-badge').innerText = `अलॉट की गई बस: ${data.busNumber} | बुकिंग ID: ${data.bookingId}`;
+      const container = document.getElementById('tickets-container');
+      container.innerHTML = '';
+
+      data.members.forEach((m, i) => {
+        const card = document.createElement('div');
+        card.className = 'p-5 rounded-2xl bg-black/40 border border-amber-400/40';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-4 border-b border-amber-400/20 pb-4 mb-4">
+            <img src="${m.photo}" class="w-16 h-16 rounded-xl object-cover border-2 border-amber-300" alt="${m.name}" />
+            <div>
+              <h3 class="text-xl font-bold text-amber-200">${m.name} <span class="text-sm font-normal text-amber-100/70">(${m.age} वर्ष, ${m.relation})</span></h3>
+              <p class="text-sm text-amber-100/80">📞 ${data.mobile} | 🏠 ${data.address}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 text-center">
+            <div class="bg-white/5 p-3 rounded-xl border border-emerald-400/30">
+              <p class="text-xs font-bold text-emerald-300 mb-2">QR 1: जाते समय (माल की ढाणी)</p>
+              <div id="qr-dep-${i}" class="qr-box"></div>
+              <p class="text-[11px] text-amber-100/70 mt-2">${m.qrDeparture}</p>
+            </div>
+            <div class="bg-white/5 p-3 rounded-xl border border-sky-400/30">
+              <p class="text-xs font-bold text-sky-300 mb-2">QR 2: वापसी (खाटू पार्किंग)</p>
+              <div id="qr-ret-${i}" class="qr-box"></div>
+              <p class="text-[11px] text-amber-100/70 mt-2">${m.qrReturn}</p>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+
+        new QRCode(document.getElementById(`qr-dep-${i}`), {
+          text: m.qrDeparture,
+          width: 115,
+          height: 115
+        });
+        new QRCode(document.getElementById(`qr-ret-${i}`), {
+          text: m.qrReturn,
+          width: 115,
+          height: 115
+        });
+      });
+    }
   </script>
 </body>
 </html>
